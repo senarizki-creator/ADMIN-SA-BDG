@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Antrian Service Motor Listrik</title>
+<title>PEV BOKING</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
@@ -14,19 +14,19 @@
 *{box-sizing:border-box}html,body{margin:0}
 body{font:15px/1.45 Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 
-header{background:#16181B;color:#fff;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:4px solid var(--red)}
+header{background:#16181B;color:#fff;display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-bottom:4px solid var(--red)}
 header h1{font:700 22px 'Barlow Condensed',sans-serif;margin:0;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
 
 .site-badge{background:#25292E;border:1px solid #3C424B;color:#fff;padding:5px 12px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background 0.2s}
 .site-badge:hover{background:#30363D;border-color:var(--red)}
 .site-badge b{color:#FFB3B8}
 
-nav{display:flex;gap:4px;align-items:center}
-nav button{background:none;border:0;color:#C9CDD2;font:600 14px Barlow;padding:7px 12px;border-radius:6px;cursor:pointer;transition:all 0.15s}
-nav button:hover{background:#2a2d31;color:#fff}
-nav button.on{background:var(--red);color:#fff}
-.btn-logout{background:#2e1517;color:#FFB3B8;border:1px solid #632226;font-size:12.5px;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:600}
-.btn-logout:hover{background:var(--red);color:#fff}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+nav button{flex:1 1 0;min-width:0;height:34px;background:#25292E;border:1px solid #3C424B;color:#C9CDD2;font:700 13px 'Barlow',sans-serif;padding:0 6px;border-radius:6px;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;text-transform:uppercase;letter-spacing:0.3px}
+nav button:hover{background:#30363D;color:#fff}
+nav button.on{background:var(--red);color:#fff;border-color:var(--red)}
+#btnNavExcel{background:#107C41;color:#fff;border-color:#107C41;font-weight:700}
+#btnNavExcel:hover{background:#0e6b38;color:#fff}
 .btn-sync{background:#25292E;border:1px solid #3C424B;color:#C9CDD2;font:600 12.5px Barlow,sans-serif;padding:5px 10px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s}
 .btn-sync:hover{background:#30363D;color:#fff;border-color:var(--red)}
 .btn-sync.spinning #syncIcon{display:inline-block;animation:spin 0.8s linear infinite}
@@ -52,7 +52,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:12.5px;color:var(--mut);font-weight:600}
-.scroll{overflow-x:auto}
+
+.scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+.nowrap-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+.nowrap-table th,
+.nowrap-table td {
+  white-space: nowrap !important;
+  vertical-align: middle;
+  padding: 8px 12px;
+}
+
 .no{font:700 22px 'Barlow Condensed';color:var(--red)}
 .tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--line)}
 .s-Booking{background:#E8EAED;color:#444}
@@ -70,6 +88,8 @@ th{font-size:12.5px;color:var(--mut);font-weight:600}
 .clk{font:700 18px 'Barlow Condensed';font-variant-numeric:tabular-nums;color:#fff;background:#2a2d31;padding:3px 10px;border-radius:6px}
 .live{font-variant-numeric:tabular-nums;font-weight:600}
 .hide{display:none !important}
+.nowrap-table tbody tr{cursor:pointer;transition:background 0.15s}
+.nowrap-table tbody tr:hover{background:rgba(0,0,0,0.035)}
 
 /* Modal Styling */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(3px);padding:16px}
@@ -77,36 +97,60 @@ th{font-size:12.5px;color:var(--mut);font-weight:600}
 .modal-card h3{margin:0 0 8px;font:700 22px 'Barlow Condensed';text-transform:uppercase}
 .modal-err{background:#FCE8E6;color:#C5221F;padding:8px 12px;border-radius:4px;font-size:13px;font-weight:600;margin:10px 0}
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.btn-close-red{width:28px;height:28px;background:var(--red);color:#fff;border:none;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1;font-weight:700;cursor:pointer;padding:0;transition:all 0.15s;flex-shrink:0}
+.btn-close-red:hover{filter:brightness(1.15)}
 
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(0);background:#1C8A4C;color:#fff;padding:8px 1mm;border-radius:4px;font:600 13.5px/1.4 Barlow,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.3);z-index:99999;opacity:1;transition:all 0.25s ease;display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;text-align:center}
 .toast.hide{opacity:0;transform:translateX(-50%) translateY(-12px);pointer-events:none}
 .toast-icon{flex-shrink:0;font-size:15px;line-height:1}
 .toast-msg{white-space:normal;word-break:break-word;overflow-wrap:break-word}
 
-@media(max-width:768px){.g2{grid-template-columns:1fr}nav{margin-left:0;width:100%;justify-content:space-between}header{gap:10px}}
-</style></head><body>
+@media(max-width:768px){.g2{grid-template-columns:1fr}nav{margin-left:0;width:100%;gap:4px;flex-wrap:nowrap}header{gap:10px}}
+
+/* RESPONSIF HP: PADDING KANAN KIRI 1MM */
+@media (max-width: 768px) {
+  body { padding: 0 1mm; box-sizing: border-box; }
+  header { padding: 8px 1mm; gap: 8px; }
+  header h1 { font-size: 18px; }
+  nav button { padding: 0 2px; font-size: 12px; height: 34px; }
+  main { padding: 8px 1mm; max-width: 100%; width: 100%; box-sizing: border-box; }
+  .card { padding: 10px 8px; margin-bottom: 10px; width: 100%; box-sizing: border-box; }
+  .kpis { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .kpi { padding: 8px 8px; }
+  .kpi b { font-size: 24px; }
+  table { font-size: 12px; }
+  th, td { padding: 6px 4px; }
+  .g2 { grid-template-columns: 1fr; gap: 0; }
+  .btn { padding: 8px 12px; font-size: 13px; }
+}
+</style>  <script src="xlsx.mini.min.js"></script>
+  <script>if(typeof XLSX==="undefined"){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.mini.min.js";document.head.appendChild(s);}</script>
+</head><body>
 
 <div id="toast" class="toast hide"></div>
 
 <header>
-  <h1>
-    <span>Antrian Motor Listrik</span>
-    <div class="site-badge" style="cursor:default;" title="Cabang Bengkel: BDG (Paten)">Cabang: <b id="siteBadgeTxt">BDG</b></div>
-  </h1>
-  <nav id="nav">
-    <button data-v="antrian" class="on">Ambil Antrian</button>
-    <button data-v="book">Booking</button>
-    <button data-v="sa">Service Advisor</button>
-    <button data-v="adm">Admin</button>
-    <a href="Live_Monitoring.html" target="_blank" style="text-decoration:none;color:#FFA5AB;font:600 13px Barlow;padding:6px 12px;border:1px solid rgba(213,16,28,0.4);border-radius:6px;display:inline-flex;align-items:center;gap:5px;background:rgba(213,16,28,0.1)" title="Buka Layar Monitor TV di Tab Baru">📺 Live Monitor</a>
-    <button id="btnLogout" class="btn-logout hide" onclick="logoutRole()">Logout</button>
-  </nav>
-  <div style="display:flex;align-items:center;gap:10px;margin-left:auto">
-    <button type="button" class="btn-sync" onclick="pull(true)" title="Klik untuk sinkronisasi data sekarang">
-      <span id="syncIcon">🔄</span> <span id="syncLabel">Sinkron</span>
-    </button>
-    <span class="clk" id="clk"></span>
+  <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h1 style="font:700 22px 'Barlow Condensed',sans-serif;margin:0;letter-spacing:.3px;display:inline-flex;align-items:center;gap:8px">
+        <img src="data:image/png;base64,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" alt="PEV Logo" style="height:26px;width:auto;border-radius:4px;display:inline-block;vertical-align:middle;box-shadow:0 1px 3px rgba(0,0,0,0.3)">
+        <span>PEV BOKING</span>
+      </h1>
+      <div class="site-badge" style="cursor:default;padding:3px 8px;font-size:12px;font-weight:700" title="Cabang: BDG"><b id="siteBadgeTxt">BDG</b></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
+      <button type="button" class="btn-sync" onclick="pull(true)" title="Segarkan Data" style="padding:4px 8px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;height:30px">
+        <span id="syncIcon" style="font-size:15px;line-height:1">🔄</span>
+      </button>
+      <span class="clk" id="clk" style="font-size:12.5px;font-weight:600;background:#25292E;border:1px solid #3C424B;color:#C9CDD2;padding:4px 8px;border-radius:6px;white-space:nowrap;height:30px;display:inline-flex;align-items:center"></span>
+    </div>
   </div>
+  <nav id="nav">
+    <button data-v="book">BOOKING</button>
+    <button data-v="sa" class="on">SA</button>
+    <button data-v="adm">ADMIN</button>
+    <button type="button" id="btnNavExcel" onclick="exportDataToExcel()" title="Unduh semua data ke Excel">📥 UNDUH</button>
+  </nav>
 </header>
 
 <main id="app"></main>
@@ -145,13 +189,112 @@ th{font-size:12.5px;color:var(--mut);font-weight:600}
   </div>
 </div>
 
+<!-- MODAL DETAIL & AKSI SA -->
+<div id="modalSaDetail" class="modal-overlay hide" onclick="if(event.target===this)closeSaDetailModal(true)" style="padding:10px 2mm;box-sizing:border-box">
+  <div class="modal-card" style="width:calc(100vw - 4mm);max-width:520px;max-height:94vh;overflow-y:auto;padding:12px 2mm;box-sizing:border-box;margin:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:6px">
+      <div>
+        <h3 id="saDetailTitle" style="margin:0;font-size:22px;color:var(--ink);display:flex;align-items:center;gap:6px">Detail Antrian</h3>
+        <span id="saDetailSub" class="note" style="font-size:12px">Detail data kendaraan dan pilihan aksi</span>
+      </div>
+      <button type="button" class="btn-close-red" onclick="closeSaDetailModal(true)" title="Tutup">&times;</button>
+    </div>
+    
+    <!-- BODY DETAIL INFO -->
+    <div id="saDetailBody" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 2mm;font-size:12.5px;line-height:1.4;margin-bottom:8px"></div>
+
+    <!-- BAGIAN AKSI (DI BAWAH) -->
+    <div style="border-top:1px solid var(--line);padding-top:8px">
+      <div style="font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Pilihan Aksi:</div>
+      <div id="saDetailActions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FORM WALK-IN LANGSUNG (POPUP FULLSCREEN 2MM PADDING) -->
+<div id="modalWalkin" class="modal-overlay hide" onclick="if(event.target===this)closeWalkinModal(true)" style="padding:2mm;box-sizing:border-box">
+  <div class="modal-card" style="width:calc(100vw - 4mm);max-width:calc(100vw - 4mm);height:calc(100vh - 4mm);max-height:calc(100vh - 4mm);margin:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;border-radius:6px;box-sizing:border-box;overflow:hidden">
+    <!-- HEADER POPUP -->
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:20px;line-height:1">🛵</span>
+        <div>
+          <h3 style="margin:0;font:700 18px 'Barlow Condensed';color:var(--blue);line-height:1.1">PENDAFTARAN WALK-IN LANGSUNG</h3>
+          <span class="note" style="font-size:11px;color:var(--mut)">Bebas kuota / tanpa batas slot antrian &middot; Cabang BDG</span>
+        </div>
+      </div>
+      <button type="button" class="btn-close-red" onclick="closeWalkinModal(true)" title="Tutup">&times;</button>
+    </div>
+
+    <!-- FORM INPUTS (TIDAK PERLU SCROLL) -->
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:space-around;overflow-y:auto;padding:4px 8px">
+      <div class="g2" style="gap:4px 10px">
+        <label style="margin-bottom:2px;font-size:12px">Nama Konsumen <span style="color:var(--red)">*</span>
+          <input id="wi_nama" name="nama" required placeholder="Contoh: Budi Santoso" style="padding:5px 8px;font-size:13px;margin-top:2px">
+        </label>
+        <label style="margin-bottom:2px;font-size:12px">No. WhatsApp
+          <input id="wi_hp" name="hp" type="tel" placeholder="08xxxxxxxxxx" style="padding:5px 8px;font-size:13px;margin-top:2px">
+        </label>
+        <label style="margin-bottom:2px;font-size:12px">Plat Nomor <span style="color:var(--red)">*</span>
+          <input id="wi_plat" name="plat" required placeholder="Contoh: B 1234 XYZ" style="text-transform:uppercase;padding:5px 8px;font-size:13px;margin-top:2px">
+        </label>
+        <label style="margin-bottom:2px;font-size:12px">Tipe Motor <span style="color:var(--red)">*</span>
+          <select id="wi_model" name="model" required onchange="handleModelChange(this)" style="padding:5px 8px;font-size:13px;margin-top:2px">
+            <option value="" disabled selected>Pilih Tipe Motor</option>
+            <option value="FOX 350">FOX 350</option>
+            <option value="FOX S">FOX S</option>
+            <option value="FOX 500">FOX 500</option>
+            <option value="FOX R">FOX R</option>
+            <option value="Lainnya">Lainnya...</option>
+          </select>
+        </label>
+        <label style="grid-column:1/-1;margin-bottom:2px;font-size:12px">Jenis Layanan
+          <select id="wi_layanan" name="layanan" style="padding:5px 8px;font-size:13px;margin-top:2px">
+            <option value="Service rutin">Service rutin</option>
+            <option value="Heavy Repair">Heavy Repair</option>
+            <option value="Fast Pit">Fast Pit</option>
+            <option value="Claim Warranty">Claim Warranty</option>
+          </select>
+        </label>
+        <label style="grid-column:1/-1;margin-bottom:2px;font-size:12px">Keluhan / Catatan
+          <textarea id="wi_keluhan" name="keluhan" rows="2" placeholder="Tuliskan keluhan atau kendala motor jika ada" style="padding:5px 8px;font-size:13px;margin-top:2px;resize:none"></textarea>
+        </label>
+      </div>
+    </div>
+
+    <!-- FOOTER ACTIONS -->
+    <div style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px;display:flex;justify-content:flex-end;gap:8px;flex-shrink:0">
+      <button type="button" class="btn" onclick="openConfirmWalkinModal()" style="background:#1F5FBF;color:#fff;border-color:#1F5FBF;font-weight:700;padding:8px 20px;font-size:13.5px;width:100%">Lanjut Konfirmasi &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI WALK-IN (POPUP) -->
+<div id="modalConfirmWalkin" class="modal-overlay hide" onclick="if(event.target===this)closeConfirmWalkinModal(true)" style="padding:15px 16px">
+  <div class="modal-card" style="max-width:420px;width:100%;padding:16px 20px;border-radius:8px;box-sizing:border-box;margin-top:-20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:24px">📋</span>
+        <h3 style="margin:0;font:700 20px 'Barlow Condensed'">Konfirmasi Pendaftaran Walk-in</h3>
+      </div>
+      <button type="button" class="btn-close-red" onclick="closeConfirmWalkinModal(true)" title="Tutup">&times;</button>
+    </div>
+    <p class="note" style="margin:0 0 10px;font-size:12.5px">Mohon periksa kembali detail pendaftaran antrian langsung:</p>
+    <div id="confirmWalkinBody" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;line-height:1.45;margin-bottom:12px"></div>
+    <div class="modal-actions" style="margin-top:0;display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="btn sec" onclick="closeConfirmWalkinModal(true)" style="padding:8px 16px;font-size:13.5px">Ubah Data</button>
+      <button type="button" class="btn ok" id="btnDoConfirmWalkin" onclick="executeConfirmedWalkin()" style="padding:8px 18px;font-size:13.5px;font-weight:700">Ya, Daftarkan Antrian</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL KONFIRMASI BOOKING -->
-<div id="modalConfirmBooking" class="modal-overlay hide" onclick="if(event.target===this)closeConfirmBookingModal()">
-  <div class="modal-card" style="max-width:440px">
-    <h3>Konfirmasi Booking Service</h3>
-    <p class="note" style="margin-bottom:12px">Mohon periksa kembali detail booking Anda sebelum disimpan:</p>
-    <div id="confirmBookingBody" style="background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:12px;font-size:13.5px;line-height:1.6;margin-bottom:14px"></div>
-    <div class="modal-actions">
+<div id="modalConfirmBooking" class="modal-overlay hide" onclick="if(event.target===this)closeConfirmBookingModal()" style="padding:15px 16px">
+  <div class="modal-card" style="max-width:440px;max-height:94vh;overflow-y:auto;padding:5mm 24px;box-sizing:border-box;margin-top:-25px">
+    <h3 style="margin:0 0 6px">Konfirmasi Booking Service</h3>
+    <p class="note" style="margin-bottom:6px;font-size:12px">Mohon periksa kembali detail booking Anda sebelum disimpan:</p>
+    <div id="confirmBookingBody" style="background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:6px 12px;font-size:12.5px;line-height:1.4;margin-bottom:8px"></div>
+    <div class="modal-actions" style="margin-top:8px">
       <button type="button" class="btn sec" style="border-radius:4px" onclick="closeConfirmBookingModal()">Batal / Ubah</button>
       <button type="button" class="btn" id="btnDoConfirmBooking" style="border-radius:4px" onclick="executeConfirmedBooking()">Ya, Konfirmasi Booking</button>
     </div>
@@ -185,7 +328,28 @@ th{font-size:12.5px;color:var(--mut);font-weight:600}
 </div>
 
 <!-- MODAL NOTIFIKASI / INFORMASI (POPUP PENGGANTI ALERT) -->
-<div id="modalAlert" class="modal-overlay hide" onclick="if(event.target===this)closeAlertModal()">
+
+<!-- MODAL INPUT TIPE MOTOR LAINNYA (POPUP IN-APP) -->
+<div id="modalCustomModel" class="modal-overlay hide" onclick="if(event.target===this)closeCustomModelModal()">
+  <div class="modal-card" style="max-width:380px;text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:24px">🛵</span>
+        <h3 style="margin:0">Masukkan Tipe Motor</h3>
+      </div>
+      <button type="button" class="btn-close-red" onclick="closeCustomModelModal()" title="Tutup">&times;</button>
+    </div>
+    <p style="font-size:13px;color:var(--mut);margin:0 0 12px">Silakan ketik tipe motor listrik Anda jika tidak ada pada daftar pilihan.</p>
+    <label style="margin-bottom:0">Tipe Motor Listrik
+      <input type="text" id="inputCustomModel" placeholder="Contoh: FOX 200, T3, dll" style="width:100%;text-transform:uppercase" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomModelModal();}">
+    </label>
+    <div class="modal-actions" style="margin-top:16px">
+      <button type="button" class="btn ok" onclick="submitCustomModelModal()" style="width:100%">Simpan Tipe</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalAlert" class="modal-overlay hide" onclick="if(event.target===this)closeAlertModal()" style="z-index:10001">
   <div class="modal-card" style="max-width:400px;text-align:center">
     <div id="modalAlertIcon" style="font-size:38px;line-height:1;margin-bottom:10px">⚠️</div>
     <h3 id="modalAlertTitle" style="margin-bottom:8px">Pemberitahuan</h3>
@@ -209,9 +373,19 @@ window.addEventListener("error", function(e) {
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJ0mOVPtf1moT3VY0zOmjZzlnw27QPFj030FfkOi0vPane6FZTGDG0DL1o3IsMsb_Low/exec";
 const PIN = { sa: "1234", adm: "4321" };
 const ANTRIAN_SLOTS = ["08:30", "09:30", "10:30"]; // 3 slot antrian per stall (08:30 - 11:30)
-const BOOKING_SLOTS = ["12:30", "13:30", "14:30"]; // 3 slot booking per stall (12:30 - 15:30)
+const BOOKING_SLOTS = ["08:30", "09:30", "10:30", "13:30", "14:30", "15:30"];
 const BOOKING_DURATION_MINS = 60; // 1 jam per unit
+
+function getBookingSlotsForDate(d) {
+  if (!d) return ["08:30", "09:30", "10:30", "13:30", "14:30", "15:30"];
+  const dt = new Date(d + "T00:00:00");
+  const day = dt.getDay(); // 0: Minggu, 6: Sabtu
+  if (day === 0) return []; // Minggu tutup
+  if (day === 6) return ["08:30", "09:30", "10:30", "13:30"]; // Sabtu tutup 14:30, slot terakhir 13:30
+  return ["08:30", "09:30", "10:30", "13:30", "14:30", "15:30"]; // Senin-Jumat (slot terakhir 15:30-16:30)
+}
 const LAYANAN = ["Service rutin", "Express (di bawah 30 menit)", "Garansi", "Cek baterai / kelistrikan", "Penggantian sparepart", "Lainnya"];
+const TIPE_MOTOR = ["FOX 350", "FOX S", "FOX 500", "FOX R", "Lainnya"];
 
 /* ===== HELPER WAKTU & KALKULASI ===== */
 function addMinutes(hmStr, minsToAdd) {
@@ -256,6 +430,55 @@ function statusClass(s) {
 
 /* ===== POPUP NOTIFIKASI MODAL CUSTOM (PENGGANTI ALERT NATIVE) ===== */
 let alertResolve = null;
+
+/* ===== HANDLER MODAL TIPE MOTOR LAINNYA (POPUP IN-APP) ===== */
+let currentModelSelectEl = null;
+
+function handleModelChange(sel) {
+  if (sel.value === "Lainnya") {
+    currentModelSelectEl = sel;
+    openCustomModelModal();
+  }
+}
+
+function openCustomModelModal() {
+  const m = document.getElementById("modalCustomModel");
+  const inp = document.getElementById("inputCustomModel");
+  if (!m || !inp) return;
+  inp.value = "";
+  m.classList.remove("hide");
+  setTimeout(() => inp.focus(), 100);
+}
+
+function closeCustomModelModal() {
+  const m = document.getElementById("modalCustomModel");
+  if (m) m.classList.add("hide");
+  if (currentModelSelectEl && currentModelSelectEl.value === "Lainnya") {
+    currentModelSelectEl.value = "FOX 350";
+  }
+}
+
+function submitCustomModelModal() {
+  const inp = document.getElementById("inputCustomModel");
+  const val = (inp ? inp.value : "").trim().toUpperCase();
+  if (!val) {
+    if (inp) inp.focus();
+    return;
+  }
+  if (currentModelSelectEl) {
+    let existingOpt = Array.from(currentModelSelectEl.options).find(o => o.value.toUpperCase() === val);
+    if (!existingOpt) {
+      existingOpt = new Option(val, val, true, true);
+      // Sisipkan tepat sebelum opsi 'Lainnya...'
+      const insertIdx = Math.max(0, currentModelSelectEl.options.length - 1);
+      currentModelSelectEl.add(existingOpt, insertIdx);
+    }
+    currentModelSelectEl.value = val;
+  }
+  const m = document.getElementById("modalCustomModel");
+  if (m) m.classList.add("hide");
+}
+
 function showAlert(msg, title = "Pemberitahuan", icon = "⚠️") {
   return new Promise(resolve => {
     alertResolve = resolve;
@@ -312,7 +535,7 @@ if (cfg.url !== SCRIPT_URL) {
   sv("sq_cfg", cfg);
 }
 var saTab = "antrian"; window.saTab = "antrian";
-let view = "antrian", role = ld("sq_role", {}), saDate = today(), admDate = today(), done = null, doneAntrian = null;
+let view = "sa", role = ld("sq_role", {}), saDate = today(), admDate = today(), done = null, doneAntrian = null;
 let pendingRoleTarget = null;
 
 function today() {
@@ -353,7 +576,8 @@ function siteStallsOf(d, s = activeSite) {
 }
 
 function siteBookingQuotaOf(d, s = activeSite) {
-  return siteStallsOf(d, s) * 3; // 1 stall = 3 booking (12:30, 13:30, 14:30)
+  const slots = getBookingSlotsForDate(d);
+  return siteStallsOf(d, s) * (slots.length || 5);
 }
 
 function siteWalkinQuotaOf(d, s = activeSite) {
@@ -687,7 +911,7 @@ function applyServerData(j) {
     updateSiteBadges();
   }
 
-  // Memuat password Service Advisor per cabang
+  // Memuat password SA per cabang
   if (j.sitePins && typeof j.sitePins === "object") {
     sitePins = j.sitePins;
     sv("sq_site_pins", sitePins);
@@ -744,18 +968,25 @@ function applyServerData(j) {
 function setSyncStatus(st, msg) {
   const btn = $(".btn-sync");
   const lbl = $("#syncLabel");
-  if (!btn || !lbl) return;
+  if (!btn) return;
   if (st === "loading") {
     btn.classList.add("spinning");
-    lbl.textContent = "Sinkron...";
+    btn.title = "Menyegarkan data...";
+    if (lbl) lbl.textContent = "Sinkron...";
   } else if (st === "done") {
     btn.classList.remove("spinning");
-    lbl.textContent = msg || "Tersinkron";
-    setTimeout(() => { if (lbl) lbl.textContent = "Sinkron"; }, 2500);
+    btn.title = msg || "Tersinkron";
+    if (lbl) {
+      lbl.textContent = msg || "Tersinkron";
+      setTimeout(() => { if (lbl) lbl.textContent = "Sinkron"; }, 2500);
+    }
   } else if (st === "err") {
     btn.classList.remove("spinning");
-    lbl.textContent = msg || "Gagal";
-    setTimeout(() => { if (lbl) lbl.textContent = "Sinkron"; }, 2500);
+    btn.title = msg || "Gagal sinkron";
+    if (lbl) {
+      lbl.textContent = msg || "Gagal";
+      setTimeout(() => { if (lbl) lbl.textContent = "Sinkron"; }, 2500);
+    }
   }
 }
 
@@ -884,11 +1115,16 @@ function create(f, d, src, forceIgnoreQuota = false) {
   let bookingTime = "";
 
   if (src === "Booking") {
-    if (d <= today()) {
-      showAlert("Booking service hanya dapat dilakukan mulai besok (H-1). Untuk hari ini silakan gunakan 'Ambil Antrian'.", "Booking Tidak Tersedia", "⚠️");
+    if (d < today()) {
+      showAlert("Booking service tidak dapat dilakukan untuk tanggal yang sudah lewat.", "Tanggal Tidak Valid", "⚠️");
       return null;
     }
-    bookingTime = f.jam_slot ? f.jam_slot.value : "12:30";
+    if (d === today() && isSlotPassedToday(d, f.jam_slot ? f.jam_slot.value : "")) {
+      showAlert("Jam booking sudah lewat untuk hari ini. Silakan pilih jam lain.", "Jam Sudah Lewat", "⚠️");
+      return null;
+    }
+    const validSlots = getBookingSlotsForDate(d);
+    bookingTime = f.jam_slot ? f.jam_slot.value : (validSlots[0] || "08:30");
     const availStalls = getAvailableStallsForSlot(d, bookingTime, activeSite);
     if (availStalls.length === 0) {
       showAlert("Maaf, slot booking jam " + bookingTime + " pada tanggal " + fmtD(d) + " sudah penuh terisi. Silakan pilih jam lain.", "Slot Penuh", "🚫");
@@ -934,12 +1170,12 @@ function create(f, d, src, forceIgnoreQuota = false) {
     site: activeSite,
     tanggal: d,
     no_antrian: nextNo(d, activeSite),
-    nama: f.nama ? f.nama.value.trim() : "",
-    hp: f.hp ? f.hp.value.trim() : "",
-    plat: f.plat ? f.plat.value.trim().toUpperCase() : "",
-    model: f.model ? f.model.value.trim() : "",
-    layanan: f.layanan ? f.layanan.value : "Service rutin",
-    keluhan: f.keluhan ? f.keluhan.value.trim() : "",
+    nama: f.nama ? (typeof f.nama === "object" && "value" in f.nama ? f.nama.value.trim() : String(f.nama).trim()) : "",
+    hp: f.hp ? (typeof f.hp === "object" && "value" in f.hp ? f.hp.value.trim() : String(f.hp).trim()) : "",
+    plat: f.plat ? (typeof f.plat === "object" && "value" in f.plat ? f.plat.value.trim().toUpperCase() : String(f.plat).trim().toUpperCase()) : "",
+    model: f.model ? (typeof f.model === "object" && "value" in f.model ? f.model.value.trim() : String(f.model).trim()) : "",
+    layanan: f.layanan ? (typeof f.layanan === "object" && "value" in f.layanan ? f.layanan.value : String(f.layanan)) : "Service rutin",
+    keluhan: f.keluhan ? (typeof f.keluhan === "object" && "value" in f.keluhan ? f.keluhan.value.trim() : String(f.keluhan).trim()) : "",
     sumber: src,
     status: src === "Walk-in" ? "Hadir" : "Booking",
     stall: allocatedStall,
@@ -1029,7 +1265,7 @@ function openLoginModal(k) {
   const curSite = (activeSite || (sites[0] || "")).toUpperCase();
 
   if (k === "sa") {
-    if (title) title.textContent = "Login Service Advisor - BDG";
+    if (title) title.textContent = "Login SA - BDG";
     if (desc) desc.textContent = "Masukkan password cabang BDG:";
     if (lblSite) lblSite.style.display = "none";
   } else {
@@ -1057,7 +1293,7 @@ function onLoginSiteChange(val) {
     const s = (val || "").toUpperCase();
     const title = $("#modalTitle");
     const desc = $("#modalDesc");
-    if (title) title.textContent = "Login Service Advisor - " + s;
+    if (title) title.textContent = "Login SA - " + s;
     if (desc) desc.textContent = "Masukkan password cabang " + s + ":";
   }
 }
@@ -1079,7 +1315,7 @@ function switchSiteFromView(newSite) {
   const s = newSite.toUpperCase();
   if (s === activeSite.toUpperCase()) return;
 
-  // Hapus izin Service Advisor saat pindah cabang
+  // Hapus izin SA saat pindah cabang
   delete role.sa;
   sv("sq_role", role);
 
@@ -1105,7 +1341,7 @@ function submitLogin() {
 
   let expectedPin = "";
   if (targetRole === "sa") {
-    // Password Service Advisor per cabang (dari Kolom B sheet SITE)
+    // Password SA per cabang (dari Kolom B sheet SITE)
     expectedPin = (sitePins && sitePins[selectedSite] !== undefined)
       ? sitePins[selectedSite]
       : (PIN.sa || "1234");
@@ -1173,7 +1409,7 @@ function confirmSwitchSite() {
       sv("sq_active_site", activeSite);
       updateSiteBadges();
 
-      // Hapus izin login Service Advisor saat pindah cabang
+      // Hapus izin login SA saat pindah cabang
       delete role.sa;
       sv("sq_role", role);
 
@@ -1209,8 +1445,11 @@ function openConfirmBookingModal(f) {
   if (!f) f = getFormObj("fb");
   const d = f.tgl ? f.tgl.value : "";
   if (!d) return showAlert("Tanggal service wajib dipilih.", "Data Belum Lengkap", "⚠️");
-  if (d <= today()) {
-    return showAlert("Booking service hanya dapat dilakukan mulai besok (H-1). Untuk servis hari ini, silakan gunakan menu 'Ambil Antrian'.", "Booking Tidak Tersedia", "⚠️");
+  if (d < today()) {
+    return showAlert("Tanggal booking tidak valid atau sudah lewat.", "Tanggal Tidak Valid", "⚠️");
+  }
+  if (d === today() && isSlotPassedToday(d, slot)) {
+    return showAlert("Jam booking " + slot + " sudah lewat untuk hari ini. Silakan pilih jam lain.", "Jam Sudah Lewat", "⚠️");
   }
   const slot = f.jam_slot ? f.jam_slot.value : "";
   if (!slot) return showAlert("Pilih jam booking terlebih dahulu.", "Pilih Jam Booking", "⏱️");
@@ -1335,20 +1574,87 @@ function executeConfirmedAntrian() {
   }
 }
 
-function submitWalkinClicked() {
-  const w = getFormObj("wi");
-  if (!w.nama || !w.nama.value.trim()) return showAlert("Nama konsumen wajib diisi.", "Data Belum Lengkap", "⚠️");
-  if (!w.plat || !w.plat.value.trim()) return showAlert("Plat nomor wajib diisi.", "Data Belum Lengkap", "⚠️");
-  if (!w.model || !w.model.value.trim()) return showAlert("Tipe motor wajib diisi.", "Data Belum Lengkap", "⚠️");
+/* ===== WALK-IN POPUP MODAL HANDLERS ===== */
+let pendingWalkin = null;
+
+function openWalkinModal() {
+  const m = $("#modalWalkin");
+  if (!m) return;
+  m.classList.remove("hide");
+}
+
+function closeWalkinModal(fromUser) {
+  const m = $("#modalWalkin");
+  if (m) {
+    m.classList.add("hide");
+  }
+}
+
+function openConfirmWalkinModal() {
+  const nama = ($("#wi_nama") ? $("#wi_nama").value : "").trim();
+  const hp = ($("#wi_hp") ? $("#wi_hp").value : "").trim();
+  const plat = ($("#wi_plat") ? $("#wi_plat").value : "").trim().toUpperCase();
+  const model = ($("#wi_model") ? $("#wi_model").value : "").trim();
+  const layanan = ($("#wi_layanan") ? $("#wi_layanan").value : "Service rutin");
+  const keluhan = ($("#wi_keluhan") ? $("#wi_keluhan").value : "").trim();
+
+  if (!nama) return showAlert("Nama konsumen wajib diisi.", "Data Belum Lengkap", "⚠️");
+  if (!plat) return showAlert("Plat nomor wajib diisi.", "Data Belum Lengkap", "⚠️");
+  if (!model) return showAlert("Tipe motor wajib diisi.", "Data Belum Lengkap", "⚠️");
+
+  pendingWalkin = { nama, hp, plat, model, layanan, keluhan };
+
+  const body = $("#confirmWalkinBody");
+  if (body) {
+    body.innerHTML = `
+      <table style="width:100%;border-collapse:collapse">
+        <tr><td style="color:var(--mut);width:32%;padding:3px 0">Konsumen:</td><td style="font-weight:700">${esc(nama)}</td></tr>
+        <tr><td style="color:var(--mut);padding:3px 0">WhatsApp:</td><td>${hp ? `📱 ${esc(hp)}` : '<span class="note">-</span>'}</td></tr>
+        <tr><td style="color:var(--mut);padding:3px 0">Plat & Tipe:</td><td><b>${esc(plat)}</b> &middot; <span style="color:var(--red);font-weight:700">${esc(model)}</span></td></tr>
+        <tr><td style="color:var(--mut);padding:3px 0">Cabang & Tgl:</td><td><b>${esc(activeSite)}</b> &middot; ${fmtD(saDate)}</td></tr>
+        <tr><td style="color:var(--mut);padding:3px 0">Layanan:</td><td style="font-weight:700">${esc(layanan)}</td></tr>
+        <tr><td style="color:var(--mut);padding:3px 0;vertical-align:top">Keluhan:</td><td style="word-break:break-word">${esc(keluhan || "-")}</td></tr>
+      </table>
+    `;
+  }
+
+  const mc = $("#modalConfirmWalkin");
+  if (mc) {
+    mc.classList.remove("hide");
+  }
+}
+
+function closeConfirmWalkinModal(fromUser) {
+  const mc = $("#modalConfirmWalkin");
+  if (mc) {
+    mc.classList.add("hide");
+  }
+}
+
+function executeConfirmedWalkin() {
+  if (!pendingWalkin) return;
+  const pw = pendingWalkin;
+  closeConfirmWalkinModal(false);
+  closeWalkinModal(false);
 
   // Tombol + Walk-in SA tidak dibatasi slot antrian (bebas kuota / bypass limit)
-  create(w, saDate, "Walk-in", true);
-  const wiEl = $("#wi");
-  if (wiEl) {
-    wiEl.querySelectorAll("input, textarea").forEach(i => i.value = "");
-    wiEl.classList.add("hide");
+  const created = create(pw, saDate, "Walk-in", true);
+  pendingWalkin = null;
+  if (created) {
+    // Reset form fields
+    ["wi_nama", "wi_hp", "wi_plat", "wi_keluhan"].forEach(id => {
+      const el = $("#" + id);
+      if (el) el.value = "";
+    });
+    const selModel = $("#wi_model");
+    if (selModel) selModel.selectedIndex = 0;
+    showToast("✓ Antrian walk-in berhasil didaftarkan: " + created.no_antrian);
+    render();
   }
-  render();
+}
+
+function submitWalkinClicked() {
+  openConfirmWalkinModal();
 }
 
 function closeConfirmBookingModal() {
@@ -1396,7 +1702,7 @@ function vAntrian() {
             </div>
             <div style="font-size:12.5px;color:var(--mut);margin-top:2px">
               ${est.waitMinutes <= 0 
-                ? "Stall siap menerima kendaraan Anda. Silakan langsung menuju Service Advisor." 
+                ? "Stall siap menerima kendaraan Anda. Silakan langsung menuju SA." 
                 : `Terdapat ${est.waitingAheadCount} antrian di depan Anda. Silakan menunggu di ruang tunggu.`}
             </div>
           </div>
@@ -1406,7 +1712,7 @@ function vAntrian() {
           </div>
         </div>
 
-        <p class="note">Tunjukkan nomor antrian ini ke Service Advisor saat tiba di bengkel.<br>Nomor antrian akan dipanggil sesuai urutan kedatangan.</p>
+        <p class="note">Tunjukkan nomor antrian ini ke SA saat tiba di bengkel.<br>Nomor antrian akan dipanggil sesuai urutan kedatangan.</p>
         <button type="button" class="btn" onclick="doneAntrian=null;render()">Ambil Antrian Lain</button>
       </div>`;
   }
@@ -1435,7 +1741,14 @@ function vAntrian() {
             <input name="plat" required placeholder="Contoh: B 1234 XYZ" style="text-transform:uppercase">
           </label>
           <label>Tipe Motor Listrik
-            <input name="model" required placeholder="Contoh: Gesits Raya, Alva One, Polytron FOX R">
+            <select name="model" required onchange="handleModelChange(this)">
+              <option value="" disabled selected>Pilih Tipe Motor Listrik</option>
+              <option value="FOX 350">FOX 350</option>
+              <option value="FOX S">FOX S</option>
+              <option value="FOX 500">FOX 500</option>
+              <option value="FOX R">FOX R</option>
+              <option value="Lainnya">Lainnya...</option>
+            </select>
           </label>
           <label style="grid-column:1/-1">Jenis Layanan
             <select name="layanan">${LAYANAN.map(l => `<option>${l}</option>`).join("")}</select>
@@ -1501,26 +1814,28 @@ function antrianSlotInfo(d) {
 function vBook() {
   if (done) {
     return `
-      <div class="card big">
-        <div class="note">Booking Berhasil &middot; Cabang <b>${esc(done.site || activeSite)}</b></div>
-        <div class="no">${done.no_antrian}</div>
-        <p><b>${esc(done.nama)}</b> &middot; ${esc(done.plat)} (${esc(done.model)})<br>
-        Tanggal Servis: <b>${fmtD(done.tanggal)}</b> &middot; Layanan: ${esc(done.layanan)}</p>
+      <div class="card big" style="width:100%;min-height:calc(100vh - 110px);margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 14px">
+        <div style="width:100%;max-width:520px;text-align:center">
+          <div class="note" style="font-size:13.5px;margin-bottom:2px">Booking Berhasil &middot; Cabang <b>${esc(done.site || activeSite)}</b></div>
+          <div class="no" style="font-size:46px;line-height:1;margin:4px 0 6px;color:var(--red)">${done.no_antrian}</div>
+          <p style="margin:4px 0 8px;font-size:13.5px;line-height:1.4"><b>${esc(done.nama)}</b> &middot; ${esc(done.plat)} (${esc(done.model)})<br>
+          Tanggal Servis: <b style="color:var(--pri)">${fmtD(done.tanggal)}</b> &middot; Layanan: <b>${esc(done.layanan)}</b></p>
 
-        <!-- KOTAK JADWAL BOOKING (TANPA ESTIMASI WAKTU TUNGGU) -->
-        <div style="background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:14px;margin:16px 0;text-align:left">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-            <div><span class="note">Jadwal Booking:</span><br><b style="font-size:16px;color:var(--red)">${done.jam} - ${addMinutes(done.jam, 60)} WIB</b></div>
-            <div><span class="note">Lokasi stall:</span><br><b>${done.stall || "Stall (Dijadwalkan)"}</b></div>
+          <!-- KOTAK JADWAL BOOKING (TANPA ESTIMASI WAKTU TUNGGU) -->
+          <div style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 14px;margin:8px 0;text-align:left">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
+              <div><span class="note" style="font-size:11.5px">Jadwal Booking:</span><br><b style="font-size:14.5px;color:var(--red)">${done.jam} - ${addMinutes(done.jam, 60)} WIB</b></div>
+              <div><span class="note" style="font-size:11.5px">Lokasi stall:</span><br><b style="font-size:14.5px">${done.stall || "Stall (Dijadwalkan)"}</b></div>
+            </div>
+            <div style="padding:6px 10px;background:rgba(28,138,76,0.08);border-left:3px solid var(--ok);border-radius:4px">
+              <div style="color:var(--ok);font-weight:700;font-size:12.5px">✓ Jadwal Booking Terkonfirmasi</div>
+              <div style="font-size:11.5px;color:var(--mut);margin-top:2px">Harap hadir di bengkel 10-15 menit sebelum jam ${done.jam} WIB untuk konfirmasi kedatangan ke SA.</div>
+            </div>
           </div>
-          <div style="margin-top:6px;padding:8px 10px;background:rgba(28,138,76,0.08);border-left:3px solid var(--ok);border-radius:4px">
-            <div style="color:var(--ok);font-weight:700">✓ Jadwal Booking Terkonfirmasi</div>
-            <div style="font-size:12.5px;color:var(--mut);margin-top:2px">Harap hadir di bengkel 10-15 menit sebelum jam ${done.jam} WIB untuk konfirmasi kedatangan ke Service Advisor.</div>
-          </div>
+
+          <p class="note" style="margin:6px 0 10px;font-size:12px;line-height:1.35">Tunjukkan nomor antrian ini ke SA saat tiba di bengkel.<br>Toleransi keterlambatan 15 menit dari jam booking.</p>
+          <button type="button" class="btn" style="min-width:180px;padding:8px 20px" onclick="done=null;render()">Buat Booking Lain</button>
         </div>
-
-        <p class="note">Tunjukkan nomor antrian ini ke Service Advisor saat tiba di bengkel.<br>Toleransi keterlambatan 15 menit dari jam booking.</p>
-        <button type="button" class="btn" onclick="done=null;render()">Buat Booking Lain</button>
       </div>`;
   }
   const t = tomorrow();
@@ -1559,7 +1874,14 @@ function vBook() {
             <input name="plat" required placeholder="Contoh: B 1234 XYZ" style="text-transform:uppercase">
           </label>
           <label>Tipe Motor Listrik
-            <input name="model" required placeholder="Contoh: Gesits Raya, Alva One, Polytron FOX R">
+            <select name="model" required onchange="handleModelChange(this)">
+              <option value="" disabled selected>Pilih Tipe Motor Listrik</option>
+              <option value="FOX 350">FOX 350</option>
+              <option value="FOX S">FOX S</option>
+              <option value="FOX 500">FOX 500</option>
+              <option value="FOX R">FOX R</option>
+              <option value="Lainnya">Lainnya...</option>
+            </select>
           </label>
           <label style="grid-column:1/-1">Keluhan / Catatan Tambahan
             <textarea name="keluhan" rows="2" placeholder="Tuliskan kendala motor Anda jika ada"></textarea>
@@ -1575,24 +1897,47 @@ function slotInfo(d) {
   const bookingQuota = siteBookingQuotaOf(d, activeSite);
   const used = siteUsed(d, activeSite);
   const sisa = bookingQuota - used;
-  const isTodayOrPast = (d <= today());
+  const isPast = (d < today());
+  const isToday = (d === today());
 
   const slotInput = $("#slot");
   const jamSel = $("#jamSlot");
   const bb = $("#bb");
 
-  if (isTodayOrPast) {
+  if (isPast) {
     if (slotInput) {
-      slotInput.value = "Booking hanya mulai besok (H-1). Untuk hari ini gunakan 'Ambil Antrian'.";
+      slotInput.value = "Tanggal sudah lewat. Silakan pilih tanggal hari ini atau besok.";
       slotInput.style.color = "var(--red)";
       slotInput.style.borderColor = "var(--red)";
     }
     if (jamSel) {
-      jamSel.innerHTML = `<option value="" disabled selected>Booking tidak tersedia untuk tanggal hari ini</option>`;
+      jamSel.innerHTML = `<option value="" disabled selected>Tanggal sudah lewat</option>`;
     }
     if (bb) {
       bb.disabled = true;
-      bb.textContent = "Booking Hanya Bisa Mulai Besok";
+      bb.textContent = "Tanggal Sudah Lewat";
+      bb.classList.add("sec");
+      bb.style.background = "#888";
+      bb.style.cursor = "not-allowed";
+      bb.style.opacity = "0.65";
+    }
+    return;
+  }
+
+  const slots = getBookingSlotsForDate(d);
+
+  if (slots.length === 0) {
+    if (slotInput) {
+      slotInput.value = "Bengkel Tutup (Hari Minggu Libur)";
+      slotInput.style.color = "var(--red)";
+      slotInput.style.borderColor = "var(--red)";
+    }
+    if (jamSel) {
+      jamSel.innerHTML = `<option value="" disabled selected>Bengkel Libur pada hari Minggu</option>`;
+    }
+    if (bb) {
+      bb.disabled = true;
+      bb.textContent = "Bengkel Tutup";
       bb.classList.add("sec");
       bb.style.background = "#888";
       bb.style.cursor = "not-allowed";
@@ -1615,8 +1960,15 @@ function slotInfo(d) {
 
   if (jamSel) {
     let anyAvailable = false;
+    const now = new Date();
+    const curMins = now.getHours() * 60 + now.getMinutes();
 
-    const optionsHtml = BOOKING_SLOTS.map(sl => {
+    const optionsHtml = slots.map(sl => {
+      const [sh, sm] = sl.split(":").map(Number);
+      const slotMins = sh * 60 + sm;
+      if (isToday && curMins >= slotMins) {
+        return `<option value="${sl}" disabled style="color:#999">${sl} - ${addMinutes(sl, 60)} WIB (Sudah Lewat)</option>`;
+      }
       const avail = getAvailableStallsForSlot(d, sl, activeSite);
       if (avail.length === 0) {
         return `<option value="${sl}" disabled style="color:#999">${sl} - ${addMinutes(sl, 60)} WIB (Penuh - Semua stall terisi)</option>`;
@@ -1626,22 +1978,23 @@ function slotInfo(d) {
     }).join("");
 
     jamSel.innerHTML = optionsHtml;
-    
+
     const firstEnabled = jamSel.querySelector("option:not([disabled])");
     if (firstEnabled) firstEnabled.selected = true;
 
     if (bb) {
-      bb.disabled = !anyAvailable;
       if (!anyAvailable) {
-        bb.textContent = "Slot Booking Penuh";
+        bb.disabled = true;
+        bb.textContent = isToday ? "Semua Slot Hari Ini Penuh / Lewat" : "Semua Slot Booking Penuh";
         bb.classList.add("sec");
         bb.style.background = "#888";
         bb.style.cursor = "not-allowed";
         bb.style.opacity = "0.65";
       } else {
+        bb.disabled = false;
         bb.textContent = "Booking Sekarang";
         bb.classList.remove("sec");
-        bb.style.background = "";
+        bb.style.background = "var(--red)";
         bb.style.cursor = "pointer";
         bb.style.opacity = "1";
       }
@@ -1652,6 +2005,8 @@ function slotInfo(d) {
 /* 2. VIEW SERVICE ADVISOR (SA) */
 function vSA() {
   if (!role.sa) return lock("sa");
+  if (typeof window.saTab === "undefined") window.saTab = "antrian";
+  var saTab = window.saTab || "antrian";
   const curSiteUpper = (activeSite || "").toUpperCase();
   const L = recs.filter(r => (r.site || "").toUpperCase() === curSiteUpper && r.tanggal === saDate)
                .sort((a, b) => a.no_antrian.localeCompare(b.no_antrian));
@@ -1668,125 +2023,80 @@ function vSA() {
   const b = (t, c, f, dis = false) => `<button type="button" class="btn sm ${c}" ${dis ? 'disabled style="opacity:0.6;cursor:not-allowed"' : ''} onclick="${f}">${t}</button> `;
 
   return `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-      <div>
-        <h2 style="margin:0">Service Advisor &middot; Cabang <span style="color:var(--red)">${esc(activeSite)}</span></h2>
-        <span class="note">Kelola antrian dan unit siap ambil khusus cabang ini</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span class="tag s-Hadir" style="font-size:13px;padding:4px 10px;">Cabang: <b>BDG</b> (Paten)</span>
-      </div>
-    </div>
-
-    <!-- SUB-NAVIGASI MENU SA: ANTRIAN vs DAFTAR FBB -->
-    <div style="display:flex;gap:10px;margin-bottom:14px;border-bottom:2px solid var(--line);padding-bottom:10px">
-      <button type="button" class="btn ${saTab === 'antrian' ? '' : 'sec'}" onclick="saTab='antrian';render()" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;border-radius:6px">
-        <span>📋 Daftar Antrian & Pengerjaan</span>
-        <span class="tag" style="background:${saTab === 'antrian' ? 'rgba(255,255,255,0.3)' : 'var(--line)'};color:${saTab === 'antrian' ? '#fff' : 'var(--ink)'};font-size:12px">${queueUnits.length}</span>
+    <!-- SUB-NAVIGASI MENU SA: PROSES/BOKING vs BERES BELUM DI AMBIL -->
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;border-bottom:2px solid var(--line);padding-bottom:10px;width:100%;box-sizing:border-box">
+      <button type="button" class="btn ${saTab === 'antrian' ? '' : 'sec'}" onclick="window.saTab='antrian';saTab='antrian';render()" style="flex:1 1 0;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:700;border-radius:6px;padding:0 8px;box-sizing:border-box;white-space:nowrap;${saTab === 'antrian' ? 'background:var(--red);color:#fff;' : ''}">
+        <span>📋 PROSES/BOKING</span>
+        <span class="tag" style="background:${saTab === 'antrian' ? 'rgba(255,255,255,0.3)' : 'var(--line)'};color:${saTab === 'antrian' ? '#fff' : 'var(--ink)'};font-size:12px;font-weight:700;padding:2px 8px">${queueUnits.length} Unit</span>
       </button>
-      <button type="button" class="btn ${saTab === 'fbb' ? 'warn' : 'sec'}" onclick="saTab='fbb';render()" style="${saTab === 'fbb' ? 'background:#D97706;color:#fff;' : ''};display:inline-flex;align-items:center;gap:8px;font-size:14px;border-radius:6px">
-        <span>⏳ Daftar FBB (Finish Belum Diambil)</span>
-        <span class="tag" style="background:${saTab === 'fbb' ? '#fff' : (fbbList.length > 0 ? '#FEF3C7' : 'var(--line)')};color:${saTab === 'fbb' ? '#D97706' : (fbbList.length > 0 ? '#92400E' : 'var(--ink)')};font-size:12px;font-weight:700">${fbbList.length} Unit</span>
+      <button type="button" class="btn ${saTab === 'fbb' ? 'warn' : 'sec'}" onclick="window.saTab='fbb';saTab='fbb';render()" style="flex:1 1 0;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:700;border-radius:6px;padding:0 8px;box-sizing:border-box;white-space:nowrap;${saTab === 'fbb' ? 'background:#D97706;color:#fff;' : ''}">
+        <span>⏳ BERES BELUM DI AMBIL</span>
+        <span class="tag" style="background:${saTab === 'fbb' ? '#fff' : (fbbList.length > 0 ? '#FEF3C7' : 'var(--line)')};color:${saTab === 'fbb' ? '#D97706' : (fbbList.length > 0 ? '#92400E' : 'var(--ink)')};font-size:12px;font-weight:700;padding:2px 8px">${fbbList.length} Unit</span>
       </button>
     </div>
 
     ${saTab === "fbb" ? `
       <!-- ================= TAMPILAN DAFTAR FBB ================= -->
-      <div class="card" style="margin-bottom:14px;background:#FFFDF7;border:1px solid #FDE68A">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-          <div>
-            <h3 style="margin:0 0 4px;font:700 20px 'Barlow Condensed';color:#92400E;display:flex;align-items:center;gap:8px">
-              <span>⏳ Daftar Unit FBB (Finish Belum Diambil) &middot; Cabang ${esc(activeSite)}</span>
-            </h3>
-            <span class="note" style="color:#78350F">Daftar motor yang pengerjaannya telah selesai di stall namun belum diambil oleh pemiliknya. Klik tombol <b>Invoice</b> saat konsumen datang mengambil motor kesayangannya.</span>
-          </div>
-          <div>
-            <span class="tag s-FBB" style="font-size:14px;padding:6px 12px;font-weight:700">Total FBB: ${fbbList.length} Unit</span>
-          </div>
-        </div>
-      </div>
-
       <div class="card scroll">
         <h2>Unit Menunggu Diambil Konsumen (${fbbList.length} Motor)</h2>
-        <table>
-          <tr>
-            <th>No</th>
-            <th>Konsumen & Motor</th>
-            <th>No. WhatsApp</th>
-            <th>Tgl Servis & Stall Asal</th>
-            <th>Layanan & Keluhan</th>
-            <th>Status</th>
-            <th>Waktu Selesai</th>
-            <th style="min-width:140px">Aksi</th>
-          </tr>
-          ${fbbList.map(r => `
+        <div style="font-size:12px;color:var(--mut);margin:-6px 0 12px">Klik baris untuk melihat detail..</div>
+        <table class="nowrap-table">
+          <thead>
             <tr>
+              <th>No</th>
+              <th>Konsumen</th>
+              <th>Plat & Tipe</th>
+              <th>Tgl & Stall</th>
+              <th>Layanan & Keluhan</th>
+              <th>Status</th>
+              <th>Waktu Selesai</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+          ${fbbList.map(r => `
+            <tr style="cursor:pointer" onclick="openSaDetailModal('${r.id}')" title="Klik baris untuk lihat detail & aksi">
               <td class="no">${r.no_antrian}</td>
               <td>
-                <b>${esc(r.nama)}</b>
-                <br><span class="note" style="font-weight:700;letter-spacing:0.5px">${esc(r.plat)}</span> &middot; <span class="note">${esc(r.model)}</span>
+                <div style="font-weight:700;color:var(--ink)">${esc(r.nama)}</div>
+                <div style="font-size:12px;color:var(--mut);margin-top:2px">${r.hp ? `📱 ${esc(r.hp)}` : '<span class="note">-</span>'}</div>
               </td>
               <td>
-                ${r.hp ? `<span style="font-size:13px;font-weight:600;color:var(--ink)">${esc(r.hp)}</span>` : '<span class="note">-</span>'}
+                <div style="font-weight:700;color:var(--ink);letter-spacing:0.3px">${esc(r.plat)}</div>
+                <div style="font-size:12px;color:var(--red);font-weight:700;margin-top:2px">${esc(r.model || "-")}</div>
               </td>
               <td>
-                <b>${fmtD(r.tanggal)}</b>
-                ${r.stall ? `<br><span class="note" style="color:var(--ok);font-weight:600">Eks ${esc(r.stall)}</span>` : ""}
+                <div style="font-weight:600">${fmtD(r.tanggal)}</div>
+                <div style="font-size:12px;color:var(--ok);font-weight:700;margin-top:2px">${r.stall ? `Eks ${esc(r.stall)}` : '-'}</div>
               </td>
               <td>
-                <b>${esc(r.layanan)}</b>
-                ${r.keluhan ? `<br><span class="note" style="color:#666">${esc(r.keluhan)}</span>` : ""}
+                <div style="font-weight:700;color:var(--ink)">${esc(r.layanan)}</div>
+                <div style="font-size:12px;color:var(--mut);margin-top:2px;max-width:180px;white-space:normal;line-height:1.2" title="${esc(r.keluhan || '')}">${r.keluhan ? `💬 ${esc(r.keluhan)}` : '<span class="note">-</span>'}</div>
               </td>
-              <td>
-                <span class="tag s-FBB">FBB (Belum Diambil)</span>
-              </td>
+              <td><span class="tag s-FBB">FBB (Belum Diambil)</span></td>
               <td>
                 <div style="font-weight:700;color:var(--ink)">${r.selesai ? hm(r.selesai) + ' WIB' : '-'}</div>
-                <span class="note">${r.selesai ? dur(mins(r.selesai)) + ' lalu' : ''}</span>
+                <div style="font-size:12px;color:var(--mut);margin-top:2px">${r.selesai ? `${dur(mins(r.selesai))} lalu` : ''}</div>
               </td>
               <td>
-                ${b("Invoice", "ok", `executeInvoiceFromFBB('${r.id}')`)}
-                ${b("Batal FBB", "sec", `revertFBBToStall('${r.id}')`)}
+                <button type="button" class="btn sm" onclick="event.stopPropagation();openSaDetailModal('${r.id}')" style="font-size:12px;padding:4px 10px;border-radius:4px">Detail & Aksi &rarr;</button>
               </td>
             </tr>
           `).join("") || `<tr><td colspan="8" class="note" style="text-align:center;padding:24px">Tidak ada unit yang berstatus FBB (semua motor yang selesai telah diambil/di-Invoice).</td></tr>`}
+          </tbody>
         </table>
       </div>
     ` : `
       <!-- ================= TAMPILAN ANTRIAN & PENGERJAAN ================= -->
-      <div class="card">
-        <div class="row">
-          <label>Tanggal Antrian
-            <input type="date" value="${saDate}" onchange="saDate=this.value;render()">
-          </label>
-          <span class="note" style="padding-bottom:10px">Antrian: <b>${siteAntrianUsed(saDate)}/${siteWalkinQuotaOf(saDate)}</b> &middot; Booking: <b>${siteUsed(saDate)}/${siteQuotaOf(saDate)}</b> slot terisi</span>
-          <button type="button" class="btn sec" onclick="$('#wi').classList.toggle('hide')">+ Tambah Walk-in Langsung</button>
+      <div class="card" style="margin-bottom:14px;padding:12px 14px">
+        <div style="display:flex;gap:8px;align-items:center;width:100%;box-sizing:border-box">
+          <input type="date" value="${saDate}" onchange="saDate=this.value;render()" style="flex:1 1 0;min-width:0;height:40px;margin:0;padding:0 10px;font:600 13px 'Barlow',sans-serif;box-sizing:border-box;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+          <button type="button" class="btn" onclick="openWalkinModal()" style="flex:1 1 0;min-width:0;height:40px;margin:0;padding:0 4px;background:#1F5FBF;color:#fff;border:1px solid #1F5FBF;font:700 12px 'Barlow',sans-serif;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box">+ TAMBAH WALK-IN LANGSUNG</button>
         </div>
-
-        <!-- FORM WALK IN -->
-        <div id="wi" class="hide" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:14px">
-          <h3 style="font:700 18px 'Barlow Condensed';margin:0 0 10px">Pendaftaran Antrian Langsung (Walk-in) &middot; Bebas Kuota / Tanpa Batas Slot</h3>
-          <div class="g2">
-            <label>Nama Konsumen<input name="nama" required></label>
-            <label>No. WhatsApp<input name="hp"></label>
-            <label>Plat Nomor<input name="plat" required style="text-transform:uppercase"></label>
-            <label>Tipe Motor<input name="model" required></label>
-            <label>Jenis Layanan<select name="layanan">${LAYANAN.map(l => `<option>${l}</option>`).join("")}</select></label>
-            <label>Keluhan<input name="keluhan"></label>
-          </div>
-          <button type="button" class="btn ok" onclick="submitWalkinClicked()" style="margin-top:10px">Daftarkan & Langsung Ambil Antrian</button>
+        <div style="margin-top:6px;text-align:left">
+          <span class="note" style="font-size:12.5px;color:var(--mut)">Antrian: <b>${siteAntrianUsed(saDate)}/${siteWalkinQuotaOf(saDate)}</b> &middot; Booking: <b>${siteUsed(saDate)}/${siteQuotaOf(saDate)}</b> slot terisi</span>
         </div>
       </div>
-
-      <!-- BANNER NOTIFIKASI FBB JIKA ADA UNIT BELUM DIAMBIL -->
-      ${fbbList.length > 0 ? `
-        <div style="background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;padding:10px 14px;border-radius:4px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <div style="font-size:13.5px;color:#92400E">
-            <b>⏳ Terdapat ${fbbList.length} unit motor di Daftar FBB</b> (pengerjaan selesai, belum diambil konsumen).
-          </div>
-          <button type="button" class="btn sm warn" onclick="saTab='fbb';render()">Lihat Daftar FBB (${fbbList.length}) &rarr;</button>
-        </div>
-      ` : ""}
 
       <!-- MONITOR STATUS STALL HARI INI -->
       <div class="card" style="margin-bottom:14px;padding:12px 16px">
@@ -1821,36 +2131,64 @@ function vSA() {
 
       <div class="card scroll">
         <h2>Daftar Antrian (${esc(activeSite)}) &middot; ${fmtD(saDate)}</h2>
-        <table>
-          <tr>
-            <th>No</th>
-            <th>Konsumen & Motor</th>
-            <th style="white-space:nowrap">Jam Booking / Masuk</th>
-            <th>Layanan</th>
-            <th>Status</th>
-            <th>Tunggu</th>
-            <th>Aksi</th>
-          </tr>
-          ${queueUnits.map(r => {
-            const jamDisplay = r.sumber === "Booking"
-              ? `<div style="font-weight:700;color:var(--pri)">${r.jam ? r.jam + " WIB" : "-"}</div><span class="note" style="color:var(--pri);font-weight:600">Booking</span>`
-              : `<div style="font-weight:700;color:var(--ink)">${r.jam || hm(r.checkin) || hm(r.dibuat)} WIB</div><span class="note" style="color:var(--ok);font-weight:600">Masuk Antrian</span>`;
-            return `
+        <div style="font-size:12px;color:var(--mut);margin:-6px 0 12px">Klik baris untuk melihat detail..</div>
+        <table class="nowrap-table">
+          <thead>
             <tr>
+              <th>No</th>
+              <th>Konsumen</th>
+              <th>Plat & Tipe</th>
+              <th>Tgl & Stall</th>
+              <th>Layanan & Keluhan</th>
+              <th>Status</th>
+              <th>Waktu Selesai / Tunggu</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+          ${queueUnits.map(r => {
+            const waktuDisplay = r.selesai 
+              ? `<div style="font-weight:700;color:var(--ink)">${hm(r.selesai)} WIB</div><div style="font-size:12px;color:var(--mut);margin-top:2px">${dur(mins(r.selesai))} lalu</div>`
+              : (r.mulai 
+                  ? `<div style="font-weight:700;color:var(--blue)">Create SCL: ${hm(r.mulai)} WIB</div><div style="font-size:12px;color:var(--mut);margin-top:2px">${lv(r.mulai)} pengerjaan</div>`
+                  : (r.sumber === "Booking" 
+                      ? `<div style="font-weight:700;color:var(--pri)">Booking: ${r.jam || "-"} WIB</div><div style="font-size:12px;color:var(--mut);margin-top:2px">Menunggu kehadiran</div>`
+                      : `<div style="font-weight:700;color:var(--ink)">Antri: ${r.jam || hm(r.checkin) || hm(r.dibuat) || "-"} WIB</div><div style="font-size:12px;color:var(--mut);margin-top:2px">Tunggu: ${r.status === "Batal" ? "-" : lv(r.checkin, r.mulai)}</div>`));
+
+            const stallDisplay = r.stall 
+              ? `<div style="font-size:12px;color:var(--blue);font-weight:700;margin-top:2px">🔧 ${esc(r.stall)}</div>`
+              : `<div style="font-size:12px;color:var(--mut);margin-top:2px">Belum ada stall</div>`;
+
+            return `
+            <tr style="cursor:pointer" onclick="openSaDetailModal('${r.id}')" title="Klik baris untuk lihat detail & aksi">
               <td class="no">${r.no_antrian}</td>
               <td>
-                <b>${esc(r.nama)}</b>
-                ${r.hp ? `<br><span style="font-size:12.5px;font-weight:600;color:var(--ink)">${esc(r.hp)}</span>` : ""}
-                <br><span class="note">${esc(r.plat)} &middot; ${esc(r.model)}</span>
+                <div style="font-weight:700;color:var(--ink)">${esc(r.nama)}</div>
+                <div style="font-size:12px;color:var(--mut);margin-top:2px">${r.hp ? `📱 ${esc(r.hp)}` : '<span class="note">-</span>'}</div>
               </td>
-              <td style="white-space:nowrap">${jamDisplay}</td>
-              <td>${esc(r.layanan)}</td>
-              <td><span class="tag ${statusClass(r.status)}">${statusLabel(r.status)}</span>${r.stall ? `<br><span class="note"><b>${r.stall}</b></span>` : ""}</td>
-              <td>${r.sumber === "Booking" ? '<span class="note" style="color:#888">- (Booking)</span>' : (r.status === "Batal" ? "-" : lv(r.checkin, r.mulai))}</td>
+              <td>
+                <div style="font-weight:700;color:var(--ink);letter-spacing:0.3px">${esc(r.plat)}</div>
+                <div style="font-size:12px;color:var(--red);font-weight:700;margin-top:2px">${esc(r.model || "-")}</div>
+              </td>
+              <td>
+                <div style="font-weight:600">${fmtD(r.tanggal)}</div>
+                ${stallDisplay}
+              </td>
+              <td>
+                <div style="font-weight:700;color:var(--ink)">${esc(r.layanan)}</div>
+                <div style="font-size:12px;color:var(--mut);margin-top:2px;max-width:180px;white-space:normal;line-height:1.2" title="${esc(r.keluhan || '')}">${r.keluhan ? `💬 ${esc(r.keluhan)}` : '<span class="note">-</span>'}</div>
+              </td>
+              <td>
+                <span class="tag ${statusClass(r.status)}">${statusLabel(r.status)}</span>
+              </td>
+              <td>
+                ${waktuDisplay}
+              </td>
               <td>${acts(r)}</td>
             </tr>
             `;
-          }).join("") || `<tr><td colspan="7" class="note">Belum ada antrian pada tanggal ini di ${esc(activeSite)}.</td></tr>`}
+          }).join("") || `<tr><td colspan="8" class="note" style="text-align:center;padding:20px">Belum ada antrian pada tanggal ini di ${esc(activeSite)}.</td></tr>`}
+          </tbody>
         </table>
       </div>
     `}
@@ -1858,17 +2196,303 @@ function vSA() {
 }
 
 
-function acts(r) {
-  const b = (t, c, f, dis = false) => `<button type="button" class="btn sm ${c}" ${dis ? 'disabled style="opacity:0.6;cursor:not-allowed"' : ''} onclick="${f}">${t}</button> `;
-  const stallList = getStallList(r.tanggal || today(), r.site || activeSite);
-  if (r.status === "Booking") {
-    return b("Ambil Antrian", "", `setStatus('${r.id}','Hadir')`) + b("Hangus", "sec", `setStatus('${r.id}','Batal')`);
+
+function isSlotPassedToday(d, slotTime) {
+  if (d !== today()) return false;
+  const now = new Date();
+  const curMins = now.getHours() * 60 + now.getMinutes();
+  const [sh, sm] = (slotTime || "00:00").split(":").map(Number);
+  const slotMins = sh * 60 + sm;
+  return curMins >= slotMins;
+}
+
+function exportDataToExcel() {
+  const dataList = (typeof recs !== "undefined" && recs.length > 0) ? recs : [];
+  if (dataList.length === 0) {
+    showAlert("Belum ada data antrian atau booking untuk diunduh.", "Data Kosong", "⚠️");
+    return;
   }
+
+  // Urutkan data berdasarkan tanggal (terbaru) lalu nomor antrian
+  const sorted = [...dataList].sort((a, b) => {
+    const cmpTgl = (b.tanggal || "").localeCompare(a.tanggal || "");
+    if (cmpTgl !== 0) return cmpTgl;
+    return (a.no_antrian || "").localeCompare(b.no_antrian || "");
+  });
+
+  const headers = [
+    "No",
+    "Cabang",
+    "No. Antrian",
+    "Tanggal Servis",
+    "Jam Layanan",
+    "Sumber Pendaftaran",
+    "Nama Konsumen",
+    "No. WhatsApp",
+    "No. Plat",
+    "Tipe Motor",
+    "Jenis Layanan",
+    "Keluhan / Catatan",
+    "Status",
+    "Lokasi Stall",
+    "Waktu Check-in",
+    "Waktu Mulai (Create Case)",
+    "Waktu Selesai (Invoice)",
+    "Lama Tunggu",
+    "Lama Pengerjaan",
+    "Waktu Dibuat Sistem"
+  ];
+
+  const rows = [headers];
+
+  sorted.forEach((r, idx) => {
+    const waitStr = (r.checkin && r.mulai) ? dur(mins(r.checkin, r.mulai)) : "-";
+    const svcStr = (r.mulai && r.selesai) ? dur(mins(r.mulai, r.selesai)) : "-";
+
+    rows.push([
+      idx + 1,
+      r.site || activeSite || "BDG",
+      r.no_antrian || "",
+      r.tanggal || "",
+      r.jam ? (r.jam + " WIB") : (r.checkin ? hm(r.checkin) + " WIB" : "-"),
+      r.sumber || "Antrian",
+      r.nama || "",
+      r.hp ? ("'" + r.hp) : "", // Prefix kutip agar angka 0 di depan HP tidak hilang
+      r.plat || "",
+      r.model || "",
+      r.layanan || "",
+      r.keluhan || "",
+      r.status || "",
+      r.stall || "-",
+      r.checkin ? hm(r.checkin) + " WIB" : "-",
+      r.mulai ? hm(r.mulai) + " WIB" : "-",
+      r.selesai ? hm(r.selesai) + " WIB" : "-",
+      waitStr,
+      svcStr,
+      r.dibuat ? (r.dibuat.replace("T", " ").slice(0, 19)) : "-"
+    ]);
+  });
+
+  const nowStr = new Date().toISOString().slice(0, 10);
+  const siteName = activeSite || "BDG";
+  const filename = `Data_Antrian_Booking_${siteName}_${nowStr}.xlsx`;
+
+  if (typeof XLSX !== "undefined" && XLSX.utils && XLSX.writeFile) {
+    try {
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+
+      // Lebar kolom rapi
+      ws['!cols'] = [
+        { wch: 6 },  // No
+        { wch: 10 }, // Cabang
+        { wch: 14 }, // No Antrian
+        { wch: 15 }, // Tanggal
+        { wch: 15 }, // Jam
+        { wch: 18 }, // Sumber
+        { wch: 22 }, // Nama
+        { wch: 18 }, // WhatsApp
+        { wch: 14 }, // Plat
+        { wch: 15 }, // Tipe Motor
+        { wch: 22 }, // Layanan
+        { wch: 28 }, // Keluhan
+        { wch: 16 }, // Status
+        { wch: 14 }, // Stall
+        { wch: 16 }, // Check-in
+        { wch: 18 }, // Mulai
+        { wch: 18 }, // Selesai
+        { wch: 14 }, // Tunggu
+        { wch: 16 }, // Pengerjaan
+        { wch: 22 }  // Dibuat
+      ];
+
+      XLSX.utils.book_append_sheet(wb, ws, "Semua Data Antrian");
+      XLSX.writeFile(wb, filename);
+      if (typeof showToast === "function") {
+        showToast(`✓ Berhasil mengunduh ${sorted.length} data ke Excel (${filename})`, "ok");
+      }
+      return;
+    } catch (err) {
+      console.warn("XLSX export failed, fallback to CSV:", err);
+    }
+  }
+
+  // Fallback CSV dengan UTF-8 BOM
+  const csvRows = rows.map(row => 
+    row.map(val => {
+      const str = String(val ?? "").replace(/"/g, '""');
+      return `"${str}"`;
+    }).join(",")
+  );
+  const csvContent = "\uFEFF" + csvRows.join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `Data_Antrian_Booking_${siteName}_${nowStr}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  if (typeof showToast === "function") {
+    showToast(`✓ Berhasil mengunduh ${sorted.length} data ke format CSV/Excel`, "ok");
+  }
+}
+
+
+function acts(r) {
+  return `<button type="button" class="btn sm" onclick="event.stopPropagation();openSaDetailModal('${r.id}')" style="font-size:12px;padding:4px 10px;border-radius:4px" title="Lihat detail lengkap & aksi">Detail & Aksi &rarr;</button>`;
+}
+
+let currentSaDetailId = null;
+
+function openSaDetailModal(id) {
+  const r = recs.find(x => x.id === id);
+  if (!r) return;
+  currentSaDetailId = id;
+
+  const titleEl = $("#saDetailTitle");
+  if (titleEl) {
+    titleEl.innerHTML = `<span style="color:var(--red);font-size:26px;font-weight:700;margin-right:6px">${esc(r.no_antrian)}</span> <span style="font-size:15px;color:var(--mut)">(${esc(r.sumber || "Antrian")})</span>`;
+  }
+
+  // Format Waktu Display
+  const waktuStr = r.selesai 
+    ? `Selesai: <b>${hm(r.selesai)} WIB</b> (${dur(mins(r.selesai))} lalu)`
+    : (r.mulai 
+        ? `Create SCL: <b>${hm(r.mulai)} WIB</b> (${lv(r.mulai)} pengerjaan)`
+        : (r.sumber === "Booking" 
+            ? `Jadwal Booking: <b>${r.jam || "-"} WIB</b>`
+            : `Waktu Antri: <b>${r.jam || hm(r.checkin) || hm(r.dibuat) || "-"} WIB</b> (Tunggu: ${r.status === "Batal" ? "-" : lv(r.checkin, r.mulai)})`));
+
+  const bodyEl = $("#saDetailBody");
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <tr><td style="color:var(--mut);width:32%;padding:2px 0">Konsumen:</td><td style="font-weight:700;color:var(--ink)">${esc(r.nama)}</td></tr>
+        <tr><td style="color:var(--mut);padding:2px 0">No. WhatsApp:</td><td>${r.hp ? `<a href="https://wa.me/${r.hp.replace(/^0/,'62')}" target="_blank" style="color:var(--ok);font-weight:700;text-decoration:none">📱 ${esc(r.hp)}</a>` : '<span class="note">-</span>'}</td></tr>
+        <tr><td style="color:var(--mut);padding:2px 0">Plat & Tipe:</td><td><b style="letter-spacing:0.3px">${esc(r.plat)}</b> &middot; <span style="color:var(--red);font-weight:700">${esc(r.model || "-")}</span></td></tr>
+        <tr><td style="color:var(--mut);padding:2px 0">Tgl & Cabang:</td><td>${fmtD(r.tanggal)} &middot; <b>${esc(r.site || activeSite)}</b></td></tr>
+        <tr><td style="color:var(--mut);padding:2px 0">Layanan:</td><td style="font-weight:700">${esc(r.layanan)}</td></tr>
+        <tr><td style="color:var(--mut);padding:2px 0;vertical-align:top">Keluhan:</td><td style="word-break:break-word">${esc(r.keluhan || "-")}</td></tr>
+        <tr><td style="color:var(--mut);padding:2px 0">Status:</td><td><span class="tag ${statusClass(r.status)}">${statusLabel(r.status)}</span></td></tr>
+        <tr><td style="color:var(--mut);padding:2px 0">Lokasi Stall:</td><td><b style="color:var(--blue)">${r.stall ? `🔧 ${esc(r.stall)}` : "Belum Ada Stall"}</b></td></tr>
+        <tr><td style="color:var(--mut);padding:2px 0;vertical-align:top">Waktu:</td><td>${waktuStr}</td></tr>
+      </table>
+    `;
+  }
+
+  // Render Action Buttons inside Popup
+  const actEl = $("#saDetailActions");
+  if (actEl) {
+    actEl.innerHTML = renderSaModalActions(r);
+  }
+
+  const modal = $("#modalSaDetail");
+  if (modal) {
+    modal.classList.remove("hide");
+  }
+}
+
+function closeSaDetailModal() {
+  const modal = $("#modalSaDetail");
+  if (modal) {
+    modal.classList.add("hide");
+    currentSaDetailId = null;
+  }
+}
+
+/* ===== ROUTING & BACK BUTTON (POPSTATE) HANDLER ===== */
+let exitPressCount = 0;
+let exitTimer = null;
+
+function handlePopState(event) {
+  // 1. Periksa apakah ada modal/popup yang sedang terbuka (tutup dialog alert / yang paling atas terlebih dahulu)
+  const modals = [
+    "#modalAlert",
+    "#modalCustomModel",
+    "#modalConfirmWalkin",
+    "#modalConfirmBooking",
+    "#modalConfirmAntrian",
+    "#modalConfirmStalls",
+    "#modalWalkin",
+    "#modalSaDetail",
+    "#modalLogin"
+  ];
+  for (let sel of modals) {
+    const el = $(sel);
+    if (el && !el.classList.contains("hide")) {
+      if (sel === "#modalAlert") {
+        closeAlertModal();
+      } else if (sel === "#modalCustomModel") {
+        closeCustomModelModal();
+      } else if (sel === "#modalConfirmWalkin") {
+        closeConfirmWalkinModal();
+      } else if (sel === "#modalConfirmBooking") {
+        closeConfirmBookingModal();
+      } else if (sel === "#modalConfirmAntrian") {
+        closeConfirmAntrianModal();
+      } else if (sel === "#modalConfirmStalls") {
+        closeConfirmStallsModal();
+      } else if (sel === "#modalWalkin") {
+        closeWalkinModal();
+      } else if (sel === "#modalSaDetail") {
+        closeSaDetailModal();
+      } else {
+        el.classList.add("hide");
+      }
+      try { history.pushState({ page: "sa" }, ""); } catch(e) {}
+      return;
+    }
+  }
+
+  // 2. Jika tidak ada modal dan sedang BUKAN di menu SA -> kembali ke menu SA (tanpa notifikasi/toast)
+  if (view !== "sa") {
+    view = "sa";
+    done = null;
+    doneAntrian = null;
+    render();
+    try { history.pushState({ page: "sa" }, ""); } catch(e) {}
+    return;
+  }
+
+  // 3. Jika sudah di menu SA -> hitung mundur tombol Back untuk keluar (tekan 3x lagi)
+  exitPressCount++;
+  clearTimeout(exitTimer);
+  exitTimer = setTimeout(() => { exitPressCount = 0; }, 3000);
+
+  if (exitPressCount === 1) {
+    try { history.pushState({ page: "sa" }, ""); } catch(e) {}
+    showToast("Tekan 3x lagi untuk keluar", 2000);
+  } else if (exitPressCount === 2) {
+    try { history.pushState({ page: "sa" }, ""); } catch(e) {}
+    showToast("Tekan 2x lagi untuk keluar", 2000);
+  } else if (exitPressCount === 3) {
+    try { history.pushState({ page: "sa" }, ""); } catch(e) {}
+    showToast("Tekan 1x lagi untuk keluar", 2000);
+  } else {
+    // Izin keluar browser
+    window.removeEventListener("popstate", handlePopState);
+    history.back();
+  }
+}
+window.addEventListener("popstate", handlePopState);
+
+function renderSaModalActions(r) {
+  const b = (t, c, f, dis = false) => `<button type="button" class="btn sm ${c}" ${dis ? 'disabled style="opacity:0.6;cursor:not-allowed"' : ''} onclick="${f}">${t}</button>`;
+  const stallList = getStallList(r.tanggal || saDate, r.site || activeSite);
+
+  if (r.status === "Booking") {
+    return `
+      ${b("Ambil Antrian (Hadir)", "ok", `setStatus('${r.id}','Hadir');closeSaDetailModal(false)`)}
+      ${b("Hangus / Batal", "sec", `setStatus('${r.id}','Batal');closeSaDetailModal(false)`)}
+      <button type="button" class="btn sm sec" style="margin-left:auto" onclick="closeSaDetailModal(true)">Tutup</button>
+    `;
+  }
+
   if (r.status === "Hadir" || r.status === "Ambil Antrian") {
-    // Cari stall mana saja yang SEDANG DIKERJAKAN (belum di-Invoice) di cabang dan tanggal yang sama
+    const curSiteUpper = (r.site || activeSite || "").toUpperCase();
     const activeUnits = recs.filter(x => 
       x.id !== r.id &&
-      (x.site || "").toUpperCase() === (r.site || activeSite || "").toUpperCase() &&
+      (x.site || "").toUpperCase() === curSiteUpper &&
       x.tanggal === (r.tanggal || saDate) &&
       (x.status === "Dikerjakan" || x.status === "Create SCL")
     );
@@ -1878,7 +2502,6 @@ function acts(r) {
     const availableStalls = stallList.filter(s => !busyStalls[s]);
     const allBusy = availableStalls.length === 0;
 
-    // Default stall yang dipilih: stall bawaan jika masih kosong, atau stall kosong pertama
     let defaultStall = (!busyStalls[r.stall] && stallList.includes(r.stall)) ? r.stall : (availableStalls[0] || "");
 
     const optionsHtml = stallList.map(s => {
@@ -1890,28 +2513,58 @@ function acts(r) {
     }).join("");
 
     if (allBusy) {
-      return `<select id="st${r.id}" disabled style="width:auto;display:inline-block;margin:0 4px 0 0;padding:4px 6px;color:#999;background:#f5f5f5">
-                <option value="" disabled selected>Semua Stall Penuh</option>
-              </select>` +
-             b("Create Case", "bl", `showAlert('Semua stall saat ini sedang dalam pengerjaan dan belum di-Invoice. Selesaikan pengerjaan (Invoice) di stall terlebih dahulu sebelum memulai unit berikutnya.', 'Semua Stall Penuh', '🚫')`, true) +
-             b("Batal", "sec", `setStatus('${r.id}','Batal')`);
+      return `
+        <div style="width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <select id="modalStallSel" disabled style="width:auto;padding:5px 8px;color:#999;background:#f5f5f5;border-radius:4px">
+            <option value="" disabled selected>Semua Stall Penuh</option>
+          </select>
+          ${b("Create Case", "bl", `showAlert('Semua stall saat ini sedang dalam pengerjaan dan belum di-Invoice. Selesaikan pengerjaan (Invoice) di stall terlebih dahulu sebelum memulai unit berikutnya.', 'Semua Stall Penuh', '🚫')`, true)}
+          ${b("Batal", "sec", `setStatus('${r.id}','Batal');closeSaDetailModal(false)`)}
+        </div>
+      `;
     }
 
-    return `<select id="st${r.id}" style="width:auto;display:inline-block;margin:0 4px 0 0;padding:4px 6px;font-weight:600">
-              ${optionsHtml}
-            </select>` +
-           b("Create Case", "bl", `executeCreateCase('${r.id}')`) +
-           b("Batal", "sec", `setStatus('${r.id}','Batal')`);
+    return `
+      <div style="width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:12.5px">
+          Pilih Stall:
+          <select id="modalStallSel" style="width:auto;margin:0;padding:5px 8px;font-weight:700;border-radius:4px">
+            ${optionsHtml}
+          </select>
+        </label>
+        ${b("Create Case (Mulai)", "bl", `executeCreateCaseFromModal('${r.id}')`)}
+        ${b("Batal", "sec", `setStatus('${r.id}','Batal');closeSaDetailModal(false)`)}
+      </div>
+    `;
   }
+
   if (r.status === "Dikerjakan" || r.status === "Create SCL") {
-    return b("Invoice", "ok", `setStatus('${r.id}','Selesai')`) +
-           b("FBB", "warn", `setFBB('${r.id}')`);
+    return `
+      ${b("Invoice (Selesai)", "ok", `setStatus('${r.id}','Selesai');closeSaDetailModal(false)`)}
+      ${b("Pindah ke FBB", "warn", `setFBB('${r.id}');closeSaDetailModal(false)`)}
+    `;
   }
+
   if (r.status === "FBB") {
-    return b("Invoice", "ok", `executeInvoiceFromFBB('${r.id}')`) +
-           b("Batal FBB", "sec", `revertFBBToStall('${r.id}')`);
+    return `
+      ${b("Invoice (Diambil)", "ok", `executeInvoiceFromFBB('${r.id}');closeSaDetailModal(false)`)}
+      ${b("Batal FBB (Ke Stall)", "sec", `revertFBBToStall('${r.id}');closeSaDetailModal(false)`)}
+    `;
   }
-  return "-";
+
+  return `
+    <span class="note" style="margin-right:auto">Status: <b>${statusLabel(r.status)}</b> (Tidak ada aksi lanjutan)</span>
+  `;
+}
+
+function executeCreateCaseFromModal(id) {
+  const sel = $("#modalStallSel");
+  const sVal = sel ? sel.value : "";
+  if (!sVal) {
+    return showAlert("Pilih stall yang tersedia terlebih dahulu.", "Pilih Stall", "⚠️");
+  }
+  closeSaDetailModal(false);
+  setStatus(id, "Dikerjakan", sVal);
 }
 
 function executeCreateCase(id) {
@@ -2210,7 +2863,7 @@ function saveSiteStalls() {
 function lock(k) {
   return `
     <div class="card" style="max-width:380px;margin:40px auto;text-align:center">
-      <h2>Akses Terbatas: ${k === "sa" ? "Service Advisor" : "Admin"}</h2>
+      <h2>Akses Terbatas: ${k === "sa" ? "SA" : "Admin"}</h2>
       <p class="note">Cabang: <b>${esc(activeSite)}</b></p>
       <p class="note">Masukkan password cabang ${esc(activeSite)} untuk membuka halaman ini.</p>
       <button class="btn" onclick="openLoginModal('${k}')">Masuk dengan Password</button>
@@ -2220,7 +2873,7 @@ function lock(k) {
 /* ===== RENDER ENGINE ===== */
 function render() {
   const a = document.activeElement;
-  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest("#fb, #fa, #wi")) return;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest("#fb, #fa, #wi, #modalWalkin")) return;
 
   updateSiteBadges();
 
@@ -2229,7 +2882,8 @@ function render() {
   document.querySelectorAll("nav button[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === view));
 
   const isAuth = (role.sa && view === "sa") || (role.adm && view === "adm");
-  $("#btnLogout").classList.toggle("hide", !isAuth);
+  const btnLogout = $("#btnLogout");
+  if (btnLogout) btnLogout.classList.toggle("hide", !isAuth);
 
   const fa = $("#fa");
   if (fa) {
@@ -2259,13 +2913,13 @@ function render() {
     });
   }
 
-  const wi = $("#wi");
-  if (wi) {
-    wi.querySelectorAll("input").forEach(inp => {
+  const mw = $("#modalWalkin");
+  if (mw) {
+    mw.querySelectorAll("input").forEach(inp => {
       inp.onkeydown = e => {
         if (e.key === "Enter") {
           e.preventDefault();
-          submitWalkinClicked();
+          openConfirmWalkinModal();
         }
       };
     });
@@ -2281,6 +2935,7 @@ document.querySelectorAll("nav button[data-v]").forEach(b => {
       done = null;
       doneAntrian = null;
       render();
+      try { history.pushState(null, ""); } catch(e) {}
       return;
     }
     if (!role[v]) {
@@ -2290,6 +2945,7 @@ document.querySelectorAll("nav button[data-v]").forEach(b => {
       done = null;
       doneAntrian = null;
       render();
+      try { history.pushState(null, ""); } catch(e) {}
     }
   };
 });
@@ -2306,6 +2962,10 @@ updateSiteBadges();
 render();
 pull();
 tick();
+try {
+  history.replaceState({ page: "sa" }, "");
+  history.pushState({ page: "sa" }, "");
+} catch(e) {}
 
 setInterval(tick, 1000);
 setInterval(() => { pull(); if (view !== "book" && view !== "antrian") render(); }, 120000); // Sinkronisasi tiap 2 menit
