@@ -44,7 +44,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .btn.sec{background:none;color:var(--ink);border:1px solid var(--line)}
 .btn.sec:hover{background:var(--line)}
 .btn.sm{padding:5px 10px;font-size:13px}
-.btn.ok{background:var(--ok)}.btn.bl{background:var(--blue)}.btn.warn{background:#D97706;color:#fff}.btn.warn:hover{filter:brightness(1.08)}
+.btn.ok{background:var(--ok)}.btn.bl{background:var(--blue)}.btn.warn{background:#D97706;color:#fff}.btn.warn:hover{filter:brightness(1.08)}.btn.wip{background:#7E22CE;color:#fff}.btn.wip:hover{filter:brightness(1.08)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .kpi b{display:block;font:700 32px/1.1 'Barlow Condensed';}.kpi span{font-size:13px;color:var(--mut)}
@@ -78,6 +78,7 @@ th{font-size:12.5px;color:var(--mut);font-weight:600}
 .s-Dikerjakan,.s-Create-SCL{background:#DCE9FB;color:var(--blue)}
 .s-Selesai,.s-Invoice{background:#DDF2E5;color:var(--ok)}
 .s-FBB{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A}
+.s-WIP{background:#F3E8FF;color:#7E22CE;border:1px solid #D8B4FE}
 .s-Batal{background:#EEE;color:#888;text-decoration:line-through}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -139,6 +140,7 @@ th{font-size:12.5px;color:var(--mut);font-weight:600}
       <div class="site-badge" style="cursor:default;padding:3px 8px;font-size:12px;font-weight:700" title="Cabang: BDG"><b id="siteBadgeTxt">BDG</b></div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
+      <button type="button" id="btnAudio" class="btn-sync" onclick="toggleAudio()" title="Nyalakan/Matikan Suara Panggilan" style="padding:4px 10px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;height:30px;font-size:12.5px;font-weight:700">🔊 Suara</button>
       <button type="button" class="btn-sync" onclick="pull(true)" title="Segarkan Data" style="padding:4px 8px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;height:30px">
         <span id="syncIcon" style="font-size:15px;line-height:1">🔄</span>
       </button>
@@ -372,8 +374,8 @@ window.addEventListener("error", function(e) {
 /* ===== KONFIGURASI (HANYA LINK & PIN) ===== */
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJ0mOVPtf1moT3VY0zOmjZzlnw27QPFj030FfkOi0vPane6FZTGDG0DL1o3IsMsb_Low/exec";
 const PIN = { sa: "1234", adm: "4321" };
-const ANTRIAN_SLOTS = ["08:30", "09:30", "10:30"]; // 3 slot antrian per stall (08:30 - 11:30)
-const BOOKING_SLOTS = ["08:30", "09:30", "10:30", "13:30", "14:30", "15:30"];
+const ANTRIAN_BDGTS = ["08:30", "09:30", "10:30"]; // 3 slot antrian per stall (08:30 - 11:30)
+const BOOKING_BDGTS = ["08:30", "09:30", "10:30", "13:30", "14:30", "15:30"];
 const BOOKING_DURATION_MINS = 60; // 1 jam per unit
 
 function getBookingSlotsForDate(d) {
@@ -420,10 +422,12 @@ function statusLabel(s) {
   if (s === "Dikerjakan" || s === "Create SCL") return "Create SCL";
   if (s === "Selesai" || s === "Invoice") return "Invoice";
   if (s === "FBB") return "FBB (Belum Diambil)";
+  if (s === "WIP") return "WIP";
   return s || "";
 }
 function statusClass(s) {
   if (s === "FBB") return "s-FBB";
+  if (s === "WIP") return "s-WIP";
   const lbl = statusLabel(s);
   return "s-" + (lbl || "Booking").replace(/\s+/g, "-");
 }
@@ -806,8 +810,27 @@ function sendItem(o) {
       if (done) return;
       done = true;
       cleanup();
-      if (resp && resp.ok) resolve(resp);
-      else reject(new Error(resp?.error || "Gagal simpan"));
+      if (resp && resp.ok) {
+        // Jika server mengoreksi/menerbitkan no_antrian resmi anti-bentrok, update di memori lokal
+        if (resp.no_antrian && o.record && o.record.no_antrian !== resp.no_antrian) {
+          o.record.no_antrian = resp.no_antrian;
+          const idx = recs.findIndex(x => x.id === o.record.id);
+          if (idx >= 0) {
+            recs[idx].no_antrian = resp.no_antrian;
+            sv("sq_recs", recs);
+          }
+          if (typeof doneAntrian !== "undefined" && doneAntrian && doneAntrian.id === o.record.id) {
+            doneAntrian.no_antrian = resp.no_antrian;
+          }
+          if (typeof done !== "undefined" && done && done.id === o.record.id) {
+            done.no_antrian = resp.no_antrian;
+          }
+          if (typeof render === "function") render();
+        }
+        resolve(resp);
+      } else {
+        reject(new Error(resp?.error || "Gagal simpan"));
+      }
     };
 
     script.onerror = function() {
@@ -962,6 +985,7 @@ function applyServerData(j) {
   }
 
   render();
+  checkStatusTransitions(recs);
   flush();
 }
 
@@ -1106,8 +1130,16 @@ function testConn() {
 
 /* ===== LOGIKA NOMOR ANTRIAN & RECORD ===== */
 function nextNo(d, s = activeSite) {
-  const n = recs.filter(r => (r.site || "").toUpperCase() === (s || "").toUpperCase() && r.tanggal === d).length + 1;
-  return "A" + String(n).padStart(3, "0");
+  const siteRecs = recs.filter(r => (r.site || "").toUpperCase() === (s || "").toUpperCase() && r.tanggal === d);
+  let maxNum = 0;
+  siteRecs.forEach(r => {
+    const m = String(r.no_antrian || "").match(/\d+/);
+    if (m) {
+      const val = parseInt(m[0], 10);
+      if (val > maxNum) maxNum = val;
+    }
+  });
+  return "A" + String(maxNum + 1).padStart(3, "0");
 }
 
 function create(f, d, src, forceIgnoreQuota = false) {
@@ -1189,9 +1221,341 @@ function create(f, d, src, forceIgnoreQuota = false) {
   return r;
 }
 
+/* ================= AUDIO & SUARA PANGGILAN ANTRIAN (PINDAH KE ADMIN.HTML) ================= */
+let audioEnabled = ld("sq_admin_audio", true);
+let audioCtx = null;
+
+function updateAudioBtnUI() {
+  const btn = $("#btnAudio");
+  if (!btn) return;
+  btn.textContent = audioEnabled ? "🔊 Suara" : "🔇 Bisu";
+  btn.style.opacity = audioEnabled ? "1" : "0.6";
+}
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  sv("sq_admin_audio", audioEnabled);
+  updateAudioBtnUI();
+  if (audioEnabled) {
+    unlockAudio();
+    showToast("Suara panggilan antrian AKTIF", 1200);
+  } else {
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch(e) {}
+    announceQueue.length = 0;
+    showToast("Suara panggilan dibisukan", 1200);
+  }
+}
+
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.resume();
+      const dummy = new SpeechSynthesisUtterance("");
+      window.speechSynthesis.speak(dummy);
+    }
+  } catch(e) {}
+}
+
+["click", "keydown", "touchstart", "pointerdown"].forEach(evt => {
+  document.addEventListener(evt, unlockAudio, { once: true });
+});
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    getFemaleIndonesianVoice();
+  };
+}
+
+// 1. NADA CHIME KHAS BANDARA (Web Audio API: D5 -> F#5 -> A5)
+function playChimeMelody() {
+  return new Promise(resolve => {
+    if (!audioEnabled) return resolve();
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const notes = [
+        { freq: 587.33, start: 0.00, dur: 0.30 },
+        { freq: 739.99, start: 0.22, dur: 0.30 },
+        { freq: 880.00, start: 0.44, dur: 0.65 }
+      ];
+
+      notes.forEach(n => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+        gain.gain.setValueAtTime(0.0001, now + n.start);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + n.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.05);
+      });
+
+      setTimeout(resolve, 1150);
+    } catch(e) {
+      console.warn("Chime error:", e);
+      resolve();
+    }
+  });
+}
+
+// 2. SUARA ANNOUNCER CEWEK BANDARA (Web Speech API)
+function getFemaleIndonesianVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (voices.length === 0) return null;
+
+  const idVoices = voices.filter(v => (v.lang || "").toLowerCase().replace("_", "-").includes("id"));
+  const announcerKeywords = ["gadis", "siti", "ayu", "wulan", "natural", "female", "wanita", "perempuan", "google"];
+  for (const kw of announcerKeywords) {
+    const found = idVoices.find(v => (v.name || "").toLowerCase().includes(kw));
+    if (found) return found;
+  }
+  if (idVoices.length > 0) return idVoices[0];
+
+  for (const kw of ["natural", "female", "jenny", "aria", "samantha", "zira"]) {
+    const found = voices.find(v => (v.name || "").toLowerCase().includes(kw));
+    if (found) return found;
+  }
+
+  return voices[0];
+}
+
+function speakFemaleVoice(text) {
+  return new Promise(resolve => {
+    if (!audioEnabled || !("speechSynthesis" in window)) return resolve();
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "id-ID";
+      const voice = getFemaleIndonesianVoice();
+      if (voice) utter.voice = voice;
+
+      utter.pitch = 1.05;
+      utter.rate = 0.90;
+      utter.volume = 1.0;
+
+      let finished = false;
+      const done = () => {
+        if (!finished) {
+          finished = true;
+          resolve();
+        }
+      };
+
+      utter.onend = done;
+      utter.onerror = done;
+      setTimeout(done, 14000);
+
+      window.speechSynthesis.speak(utter);
+    } catch(e) {
+      console.warn("TTS error:", e);
+      resolve();
+    }
+  });
+}
+
+// 3. ANNOUNCE QUEUE (Mencegah suara bertabrakan)
+const announceQueue = [];
+let isAnnouncing = false;
+
+function enqueueAnnouncement(item) {
+  if (!audioEnabled) return;
+  announceQueue.push(item);
+  processAnnounceQueue();
+}
+
+async function processAnnounceQueue() {
+  if (isAnnouncing || announceQueue.length === 0) return;
+  isAnnouncing = true;
+  const item = announceQueue.shift();
+  try {
+    await playChimeMelody();
+    await new Promise(r => setTimeout(r, 150));
+    await speakFemaleVoice(item.text);
+  } catch(e) {
+    console.warn(e);
+  } finally {
+    isAnnouncing = false;
+    if (announceQueue.length > 0) {
+      setTimeout(processAnnounceQueue, 600);
+    }
+  }
+}
+
+// 4. FORMAT PENGUCAPAN SUARA
+function digitWord(d) {
+  const words = {
+    '0': 'kosong', '1': 'satu', '2': 'dua', '3': 'tiga', '4': 'empat',
+    '5': 'lima', '6': 'enam', '7': 'tujuh', '8': 'delapan', '9': 'sembilan'
+  };
+  return words[d] || d;
+}
+
+function formatQueueForSpeech(no) {
+  if (!no) return "";
+  const raw = String(no).trim().toUpperCase();
+  const res = [];
+  for (const ch of raw) {
+    if (ch === '0') res.push('kosong');
+    else if (ch >= '1' && ch <= '9') res.push(digitWord(ch));
+    else if (ch >= 'A' && ch <= 'Z') res.push(ch);
+  }
+  return res.join(" ");
+}
+
+function formatPlateForSpeech(plat) {
+  if (!plat) return "";
+  const raw = String(plat).trim().toUpperCase();
+  const parts = raw.split(/\s+/);
+  return parts.map(part => {
+    if (/^\d+$/.test(part)) {
+      return part.split("").map(digitWord).join(" ");
+    } else {
+      return part.split("").join(" ");
+    }
+  }).join(", ");
+}
+
+function formatStallForSpeech(stall) {
+  if (!stall) return "Stall satu";
+  const raw = String(stall).trim();
+  return raw.replace(/(\d+)/g, (m, n) => {
+    return " " + n.split("").map(digitWord).join(" ");
+  });
+}
+
+// 5. DETEKSI STATUS & PANGGILAN SUARA
+let prevRecordsState = new Map();
+let isFirstInit = true;
+const announcedKeys = new Map();
+
+function isWorkingStatus(st) {
+  return st === "Dikerjakan" || st === "Create SCL";
+}
+
+function isDoneStatus(st) {
+  return st === "Selesai" || st === "Invoice";
+}
+
+function announceStatus(r, actionType, force = false) {
+  if (!r) return;
+  const rSite = (r.site || "").toUpperCase();
+  const curSite = (activeSite || "").toUpperCase();
+  if (rSite && curSite && rSite !== curSite) return;
+
+  const dedupeKey = `${r.id}_${actionType}`;
+  const tNow = Date.now();
+  if (!force && announcedKeys.has(dedupeKey) && (tNow - announcedKeys.get(dedupeKey) < 45000)) {
+    return;
+  }
+  announcedKeys.set(dedupeKey, tNow);
+
+  const speechNo = formatQueueForSpeech(r.no_antrian);
+  const speechPlat = formatPlateForSpeech(r.plat);
+  const speechStall = formatStallForSpeech(r.stall || "Stall 1");
+
+  let text = "";
+  if (actionType === "scl") {
+    text = `Perhatian... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Dipersilakan menuju ke ${speechStall}... Terima kasih...`;
+  } else if (actionType === "invoice") {
+    text = `Perhatian... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Servis telah selesai, dipersilakan menuju ke bagian kasir... Terima kasih...`;
+  } else if (actionType === "fbb") {
+    text = `Perhatian... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Servis telah selesai, dipersilakan menuju ke bagian kasir untuk pengambilan unit... Terima kasih...`;
+  } else if (actionType === "wip") {
+    text = `Perhatian... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Unit dalam status W I P, dipersilakan menuju ke meja Service Advisor... Terima kasih...`;
+  } else if (actionType === "wait") {
+    text = `Perhatian... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Dipersilakan menuju ke meja Service Advisor... Terima kasih...`;
+  }
+
+  if (text) {
+    enqueueAnnouncement({ text, type: actionType, record: r });
+  }
+}
+
+function checkStatusTransitions(curRecs) {
+  const t = today();
+  const curSite = (activeSite || "").toUpperCase();
+  const relevantRecs = (curRecs || []).filter(r =>
+    (!r.site || r.site.toUpperCase() === curSite) &&
+    r.tanggal === t
+  );
+
+  if (isFirstInit) {
+    relevantRecs.forEach(r => {
+      prevRecordsState.set(r.id, { status: r.status, stall: r.stall, plat: r.plat, no_antrian: r.no_antrian });
+    });
+    isFirstInit = false;
+    return;
+  }
+
+  relevantRecs.forEach(r => {
+    const prev = prevRecordsState.get(r.id);
+    const curStatus = r.status;
+
+    if (role.sa || role.adm) {
+      if (!prev) {
+        if (isWorkingStatus(curStatus)) announceStatus(r, "scl");
+        else if (isDoneStatus(curStatus)) announceStatus(r, "invoice");
+      } else {
+        if (!isWorkingStatus(prev.status) && isWorkingStatus(curStatus)) announceStatus(r, "scl");
+        else if (!isDoneStatus(prev.status) && isDoneStatus(curStatus)) announceStatus(r, "invoice");
+      }
+    }
+
+    prevRecordsState.set(r.id, { status: curStatus, stall: r.stall, plat: r.plat, no_antrian: r.no_antrian });
+  });
+}
+
+function callQueueAudio(id) {
+  unlockAudio();
+  if (!audioEnabled) {
+    return showToast("Suara sedang dibisukan! Klik 🔊 Suara di atas untuk mengaktifkan.", 1800);
+  }
+  const r = recs.find(x => x.id === id);
+  if (!r) return;
+
+  let actionType = "wait";
+  if (isWorkingStatus(r.status)) actionType = "scl";
+  else if (isDoneStatus(r.status)) actionType = "invoice";
+  else if (r.status === "FBB") actionType = "fbb";
+  else if (r.status === "WIP") actionType = "wip";
+
+  announceStatus(r, actionType, true);
+  showToast(`🔊 Memanggil ${r.no_antrian} (${r.plat || "-"})`, 1500);
+}
+
+function testAudioAnnouncement() {
+  unlockAudio();
+  if (!audioEnabled) {
+    return showToast("Suara sedang dibisukan! Klik 🔊 Suara di atas untuk mengaktifkan.", 1800);
+  }
+  const demoRec = {
+    site: activeSite,
+    no_antrian: "A001",
+    plat: "B 1234 XYZ",
+    stall: "Stall 1"
+  };
+  const speechNo = formatQueueForSpeech(demoRec.no_antrian);
+  const speechPlat = formatPlateForSpeech(demoRec.plat);
+  const speechStall = formatStallForSpeech(demoRec.stall);
+  const text = `Perhatian... Uji coba suara panggilan cabang ${activeSite}... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Dipersilakan menuju ke ${speechStall}... Terima kasih...`;
+  enqueueAnnouncement({ text, type: "test" });
+  showToast("🔔 Memainkan uji coba suara panggilan...", 1500);
+}
+
 function setStatus(id, st, stall) {
   const r = { ...recs.find(x => x.id === id) };
   if (!r || !r.id) return;
+  const oldStatus = r.status;
   r.status = st;
   if (st === "Hadir" || st === "Ambil Antrian") r.checkin = now();
   if (st === "Dikerjakan" || st === "Create SCL") {
@@ -1199,11 +1563,12 @@ function setStatus(id, st, stall) {
     if (!targetStall) {
       return showAlert("Pilih stall yang tersedia terlebih dahulu.", "Pilih Stall", "⚠️");
     }
+    const targetDate = (oldStatus === "WIP" || oldStatus === "FBB") ? today() : (r.tanggal || saDate);
     // Validasi tabrakan stall: pastikan stall target tidak sedang dipakai oleh unit yang belum di-Invoice
     const busyUnit = recs.find(x => 
       x.id !== id && 
       (x.site || "").toUpperCase() === (r.site || activeSite || "").toUpperCase() &&
-      x.tanggal === (r.tanggal || saDate) &&
+      x.tanggal === targetDate &&
       (x.status === "Dikerjakan" || x.status === "Create SCL") &&
       x.stall === targetStall
     );
@@ -1218,9 +1583,14 @@ Harap selesaikan (Invoice) unit tersebut terlebih dahulu sebelum menggunakan ${t
         "🚫"
       );
     }
+    r.tanggal = targetDate;
     r.mulai = now();
+    r.selesai = "";
     r.stall = targetStall;
     if (!r.checkin) r.checkin = r.mulai;
+  }
+  if (st === "WIP") {
+    r.selesai = "";
   }
   if (st === "FBB") {
     if (!r.selesai) r.selesai = now();
@@ -1230,6 +1600,15 @@ Harap selesaikan (Invoice) unit tersebut terlebih dahulu sebelum menggunakan ${t
   }
   saveRec(r);
   
+  // Catat status terbaru agar polling berikutnya tidak mengulang pengumuman, lalu bunyikan suara panggilan di Admin
+  unlockAudio();
+  prevRecordsState.set(r.id, { status: r.status, stall: r.stall, plat: r.plat, no_antrian: r.no_antrian });
+  if (isWorkingStatus(st)) {
+    announceStatus(r, "scl");
+  } else if (isDoneStatus(st)) {
+    announceStatus(r, "invoice");
+  }
+
   // Broadcast perubahan status ke Live Monitoring TV (jika pada browser yang sama)
   try {
     if ('BroadcastChannel' in window) {
@@ -1242,7 +1621,10 @@ Harap selesaikan (Invoice) unit tersebut terlebih dahulu sebelum menggunakan ${t
         stall: r.stall,
         no_antrian: r.no_antrian,
         plat: r.plat,
-        model: r.model
+        model: r.model,
+        tanggal: r.tanggal,
+        mulai: r.mulai,
+        selesai: r.selesai
       });
       bc.close();
     }
@@ -1350,6 +1732,9 @@ function submitLogin() {
   }
 
   if (p === String(expectedPin).trim()) {
+    // Buka kunci audio saat petugas login agar suara panggilan langsung aktif
+    unlockAudio();
+
     // Berikan otorisasi role
     role[targetRole] = 1;
     sv("sq_role", role);
@@ -1560,8 +1945,11 @@ function closeConfirmAntrianModal() {
   pendingAntrian = null;
 }
 
+let isSubmittingAntrian = false;
 function executeConfirmedAntrian() {
+  if (isSubmittingAntrian) return;
   if (!pendingAntrian) return;
+  isSubmittingAntrian = true;
   const p = pendingAntrian;
   const modal = $("#modalConfirmAntrian");
   if (modal) modal.classList.add("hide");
@@ -1572,6 +1960,7 @@ function executeConfirmedAntrian() {
     doneAntrian = created;
     render();
   }
+  setTimeout(() => { isSubmittingAntrian = false; }, 1500);
 }
 
 /* ===== WALK-IN POPUP MODAL HANDLERS ===== */
@@ -1663,8 +2052,11 @@ function closeConfirmBookingModal() {
   pendingBooking = null;
 }
 
+let isSubmittingBooking = false;
 function executeConfirmedBooking() {
+  if (isSubmittingBooking) return;
   if (!pendingBooking) return;
+  isSubmittingBooking = true;
   const p = pendingBooking;
   const modal = $("#modalConfirmBooking");
   if (modal) modal.classList.add("hide");
@@ -1675,6 +2067,7 @@ function executeConfirmedBooking() {
     done = created;
     render();
   }
+  setTimeout(() => { isSubmittingBooking = false; }, 1500);
 }
 
 /* ===== TAMPILAN VIEW ===== */
@@ -1719,9 +2112,9 @@ function vAntrian() {
   const t = today();
   return `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div style="margin-bottom:12px">
         <h2>Form Ambil Antrian Service</h2>
-        <div class="tag s-Hadir">Lokasi: <b>BDG</b></div>
+        <span id="antrianSiteTag" style="display:none"></span>
       </div>
       <div id="fa">
         <div class="g2">
@@ -2013,8 +2406,12 @@ function vSA() {
   const stallList = getStallList(saDate, activeSite);
   const activeUnits = L.filter(x => (x.status === "Dikerjakan" || x.status === "Create SCL"));
 
-  // Antrian reguler untuk tanggal ini (kecuali yang berstatus FBB)
-  const queueUnits = L.filter(r => r.status !== "FBB");
+  // Antrian reguler untuk tanggal ini (kecuali yang berstatus FBB dan WIP)
+  const queueUnits = L.filter(r => r.status !== "FBB" && r.status !== "WIP");
+
+  // Seluruh unit WIP di cabang ini yang sedang dalam proses / menunggu kelanjutan pengerjaan
+  const wipList = recs.filter(r => (r.site || "").toUpperCase() === curSiteUpper && r.status === "WIP")
+                      .sort((a, b) => (b.mulai || b.dibuat || b.tanggal || "").localeCompare(a.mulai || a.dibuat || a.tanggal || "") || a.no_antrian.localeCompare(b.no_antrian));
 
   // Seluruh unit FBB di cabang ini yang belum di-Invoice
   const fbbList = recs.filter(r => (r.site || "").toUpperCase() === curSiteUpper && r.status === "FBB")
@@ -2023,19 +2420,74 @@ function vSA() {
   const b = (t, c, f, dis = false) => `<button type="button" class="btn sm ${c}" ${dis ? 'disabled style="opacity:0.6;cursor:not-allowed"' : ''} onclick="${f}">${t}</button> `;
 
   return `
-    <!-- SUB-NAVIGASI MENU SA: PROSES/BOKING vs BERES BELUM DI AMBIL -->
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;border-bottom:2px solid var(--line);padding-bottom:10px;width:100%;box-sizing:border-box">
-      <button type="button" class="btn ${saTab === 'antrian' ? '' : 'sec'}" onclick="window.saTab='antrian';saTab='antrian';render()" style="flex:1 1 0;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:700;border-radius:6px;padding:0 8px;box-sizing:border-box;white-space:nowrap;${saTab === 'antrian' ? 'background:var(--red);color:#fff;' : ''}">
+    <!-- SUB-NAVIGASI MENU SA: PROSES/BOKING vs WIP vs BERES BELUM DI AMBIL -->
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;border-bottom:2px solid var(--line);padding-bottom:10px;width:100%;box-sizing:border-box;flex-wrap:wrap">
+      <button type="button" class="btn ${saTab === 'antrian' ? '' : 'sec'}" onclick="window.saTab='antrian';saTab='antrian';render()" style="flex:1 1 180px;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;border-radius:6px;padding:0 8px;box-sizing:border-box;white-space:nowrap;${saTab === 'antrian' ? 'background:var(--red);color:#fff;' : ''}">
         <span>📋 PROSES/BOKING</span>
         <span class="tag" style="background:${saTab === 'antrian' ? 'rgba(255,255,255,0.3)' : 'var(--line)'};color:${saTab === 'antrian' ? '#fff' : 'var(--ink)'};font-size:12px;font-weight:700;padding:2px 8px">${queueUnits.length} Unit</span>
       </button>
-      <button type="button" class="btn ${saTab === 'fbb' ? 'warn' : 'sec'}" onclick="window.saTab='fbb';saTab='fbb';render()" style="flex:1 1 0;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:700;border-radius:6px;padding:0 8px;box-sizing:border-box;white-space:nowrap;${saTab === 'fbb' ? 'background:#D97706;color:#fff;' : ''}">
+      <button type="button" class="btn ${saTab === 'wip' ? 'wip' : 'sec'}" onclick="window.saTab='wip';saTab='wip';render()" style="flex:1 1 140px;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;border-radius:6px;padding:0 8px;box-sizing:border-box;white-space:nowrap;${saTab === 'wip' ? 'background:#7E22CE;color:#fff;' : ''}">
+        <span>🛠️ WIP</span>
+        <span class="tag" style="background:${saTab === 'wip' ? '#fff' : (wipList.length > 0 ? '#F3E8FF' : 'var(--line)')};color:${saTab === 'wip' ? '#7E22CE' : (wipList.length > 0 ? '#7E22CE' : 'var(--ink)')};font-size:12px;font-weight:700;padding:2px 8px">${wipList.length} Unit</span>
+      </button>
+      <button type="button" class="btn ${saTab === 'fbb' ? 'warn' : 'sec'}" onclick="window.saTab='fbb';saTab='fbb';render()" style="flex:1 1 180px;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;border-radius:6px;padding:0 8px;box-sizing:border-box;white-space:nowrap;${saTab === 'fbb' ? 'background:#D97706;color:#fff;' : ''}">
         <span>⏳ BERES BELUM DI AMBIL</span>
         <span class="tag" style="background:${saTab === 'fbb' ? '#fff' : (fbbList.length > 0 ? '#FEF3C7' : 'var(--line)')};color:${saTab === 'fbb' ? '#D97706' : (fbbList.length > 0 ? '#92400E' : 'var(--ink)')};font-size:12px;font-weight:700;padding:2px 8px">${fbbList.length} Unit</span>
       </button>
     </div>
 
-    ${saTab === "fbb" ? `
+    ${saTab === "wip" ? `
+      <!-- ================= TAMPILAN DAFTAR WIP ================= -->
+      <div class="card scroll">
+        <h2>Daftar WIP (${wipList.length} Motor)</h2>
+        <div style="font-size:12px;color:var(--mut);margin:-6px 0 12px">Unit Work In Progress. Klik <b>Kerjakan</b> untuk langsung memasukkan unit ke stall aktif & menampilkannya di Live Monitoring.</div>
+        <table class="nowrap-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Konsumen</th>
+              <th>Plat & Tipe</th>
+              <th>Tgl & Stall</th>
+              <th>Layanan & Keluhan</th>
+              <th>Status</th>
+              <th>Waktu Masuk / Mulai</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+          ${wipList.map(r => `
+            <tr style="cursor:pointer" onclick="openSaDetailModal('${r.id}')" title="Klik baris untuk lihat detail & aksi">
+              <td class="no">${r.no_antrian}</td>
+              <td>
+                <div style="font-weight:700;color:var(--ink)">${esc(r.nama)}</div>
+                <div style="font-size:12px;color:var(--mut);margin-top:2px">${r.hp ? `📱 ${esc(r.hp)}` : '<span class="note">-</span>'}</div>
+              </td>
+              <td>
+                <div style="font-weight:700;color:var(--ink);letter-spacing:0.3px">${esc(r.plat)}</div>
+                <div style="font-size:12px;color:var(--red);font-weight:700;margin-top:2px">${esc(r.model || "-")}</div>
+              </td>
+              <td>
+                <div style="font-weight:600">${fmtD(r.tanggal)}</div>
+                <div style="font-size:12px;color:#7E22CE;font-weight:700;margin-top:2px">${r.stall ? `Eks ${esc(r.stall)}` : 'Belum ada stall'}</div>
+              </td>
+              <td>
+                <div style="font-weight:700;color:var(--ink)">${esc(r.layanan)}</div>
+                <div style="font-size:12px;color:var(--mut);margin-top:2px;max-width:180px;white-space:normal;line-height:1.2" title="${esc(r.keluhan || '')}">${r.keluhan ? `💬 ${esc(r.keluhan)}` : '<span class="note">-</span>'}</div>
+              </td>
+              <td><span class="tag s-WIP">WIP</span></td>
+              <td>
+                <div style="font-weight:700;color:var(--ink)">${r.mulai ? hm(r.mulai) + ' WIB' : (r.dibuat ? hm(r.dibuat) + ' WIB' : '-')}</div>
+                <div style="font-size:12px;color:var(--mut);margin-top:2px">${(r.mulai || r.dibuat) ? `${dur(mins(r.mulai || r.dibuat))} lalu` : ''}</div>
+              </td>
+              <td>
+                <button type="button" class="btn sm ok" onclick="event.stopPropagation();kerjakanFromWIP('${r.id}')" style="font-size:12px;padding:4px 10px;border-radius:4px;margin-right:4px" title="Mulai kerjakan di stall & tampilkan di Live Monitoring">🔧 Kerjakan</button><button type="button" class="btn sm bl" onclick="event.stopPropagation();callQueueAudio('${r.id}')" style="font-size:12px;padding:4px 9px;border-radius:4px;margin-right:4px" title="Panggil konsumen dengan suara">🔊 Panggil</button><button type="button" class="btn sm" onclick="event.stopPropagation();openSaDetailModal('${r.id}')" style="font-size:12px;padding:4px 10px;border-radius:4px">Detail & Aksi &rarr;</button>
+              </td>
+            </tr>
+          `).join("") || `<tr><td colspan="8" class="note" style="text-align:center;padding:24px">Tidak ada unit dalam status WIP.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    ` : saTab === "fbb" ? `
       <!-- ================= TAMPILAN DAFTAR FBB ================= -->
       <div class="card scroll">
         <h2>Unit Menunggu Diambil Konsumen (${fbbList.length} Motor)</h2>
@@ -2079,7 +2531,7 @@ function vSA() {
                 <div style="font-size:12px;color:var(--mut);margin-top:2px">${r.selesai ? `${dur(mins(r.selesai))} lalu` : ''}</div>
               </td>
               <td>
-                <button type="button" class="btn sm" onclick="event.stopPropagation();openSaDetailModal('${r.id}')" style="font-size:12px;padding:4px 10px;border-radius:4px">Detail & Aksi &rarr;</button>
+                <button type="button" class="btn sm bl" onclick="event.stopPropagation();callQueueAudio('${r.id}')" style="font-size:12px;padding:4px 9px;border-radius:4px;margin-right:4px" title="Panggil konsumen dengan suara">🔊 Panggil</button><button type="button" class="btn sm" onclick="event.stopPropagation();openSaDetailModal('${r.id}')" style="font-size:12px;padding:4px 10px;border-radius:4px">Detail & Aksi &rarr;</button>
               </td>
             </tr>
           `).join("") || `<tr><td colspan="8" class="note" style="text-align:center;padding:24px">Tidak ada unit yang berstatus FBB (semua motor yang selesai telah diambil/di-Invoice).</td></tr>`}
@@ -2100,8 +2552,9 @@ function vSA() {
 
       <!-- MONITOR STATUS STALL HARI INI -->
       <div class="card" style="margin-bottom:14px;padding:12px 16px">
-        <div style="font-weight:700;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+        <div style="font-weight:700;font-size:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <span>🔧 Status Keterisian Stall (${esc(activeSite)} &middot; ${fmtD(saDate)}):</span>
+          <button type="button" class="btn sm sec" onclick="testAudioAnnouncement()" title="Uji coba suara panggilan antrian" style="font-size:12px;padding:4px 10px;border-radius:4px">🔔 Tes Suara</button>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
           ${stallList.map(st => {
@@ -2238,16 +2691,19 @@ function exportDataToExcel() {
     "Waktu Check-in",
     "Waktu Mulai (Create Case)",
     "Waktu Selesai (Invoice)",
-    "Lama Tunggu",
-    "Lama Pengerjaan",
+    "Lama Tunggu (Mulai - Dibuat)",
+    "Lama Proses SCL (Selesai - Mulai)",
+    "Total Waktu (Selesai - Dibuat)",
     "Waktu Dibuat Sistem"
   ];
 
   const rows = [headers];
 
   sorted.forEach((r, idx) => {
-    const waitStr = (r.checkin && r.mulai) ? dur(mins(r.checkin, r.mulai)) : "-";
+    const tDibuat = r.dibuat || r.checkin;
+    const waitStr = (r.mulai && tDibuat) ? dur(mins(tDibuat, r.mulai)) : "-";
     const svcStr = (r.mulai && r.selesai) ? dur(mins(r.mulai, r.selesai)) : "-";
+    const totStr = (r.selesai && tDibuat) ? dur(mins(tDibuat, r.selesai)) : "-";
 
     rows.push([
       idx + 1,
@@ -2269,6 +2725,7 @@ function exportDataToExcel() {
       r.selesai ? hm(r.selesai) + " WIB" : "-",
       waitStr,
       svcStr,
+      totStr,
       r.dibuat ? (r.dibuat.replace("T", " ").slice(0, 19)) : "-"
     ]);
   });
@@ -2339,7 +2796,10 @@ function exportDataToExcel() {
 
 
 function acts(r) {
-  return `<button type="button" class="btn sm" onclick="event.stopPropagation();openSaDetailModal('${r.id}')" style="font-size:12px;padding:4px 10px;border-radius:4px" title="Lihat detail lengkap & aksi">Detail & Aksi &rarr;</button>`;
+  const callBtn = r.status !== "Batal"
+    ? `<button type="button" class="btn sm bl" onclick="event.stopPropagation();callQueueAudio('${r.id}')" style="font-size:12px;padding:4px 9px;border-radius:4px;margin-right:4px" title="Panggil konsumen dengan suara">🔊 Panggil</button>`
+    : "";
+  return `${callBtn}<button type="button" class="btn sm" onclick="event.stopPropagation();openSaDetailModal('${r.id}')" style="font-size:12px;padding:4px 10px;border-radius:4px" title="Lihat detail lengkap & aksi">Detail & Aksi &rarr;</button>`;
 }
 
 let currentSaDetailId = null;
@@ -2478,10 +2938,12 @@ window.addEventListener("popstate", handlePopState);
 
 function renderSaModalActions(r) {
   const b = (t, c, f, dis = false) => `<button type="button" class="btn sm ${c}" ${dis ? 'disabled style="opacity:0.6;cursor:not-allowed"' : ''} onclick="${f}">${t}</button>`;
+  const callBtnModal = r.status !== "Batal" ? b("🔊 Panggil", "sec", `callQueueAudio('${r.id}')`) : "";
   const stallList = getStallList(r.tanggal || saDate, r.site || activeSite);
 
   if (r.status === "Booking") {
     return `
+      ${callBtnModal}
       ${b("Ambil Antrian (Hadir)", "ok", `setStatus('${r.id}','Hadir');closeSaDetailModal(false)`)}
       ${b("Hangus / Batal", "sec", `setStatus('${r.id}','Batal');closeSaDetailModal(false)`)}
       <button type="button" class="btn sm sec" style="margin-left:auto" onclick="closeSaDetailModal(true)">Tutup</button>
@@ -2518,7 +2980,9 @@ function renderSaModalActions(r) {
           <select id="modalStallSel" disabled style="width:auto;padding:5px 8px;color:#999;background:#f5f5f5;border-radius:4px">
             <option value="" disabled selected>Semua Stall Penuh</option>
           </select>
+          ${callBtnModal}
           ${b("Create Case", "bl", `showAlert('Semua stall saat ini sedang dalam pengerjaan dan belum di-Invoice. Selesaikan pengerjaan (Invoice) di stall terlebih dahulu sebelum memulai unit berikutnya.', 'Semua Stall Penuh', '🚫')`, true)}
+          ${b("Pindah ke WIP", "wip", `setWIP('${r.id}');closeSaDetailModal(false)`)}
           ${b("Batal", "sec", `setStatus('${r.id}','Batal');closeSaDetailModal(false)`)}
         </div>
       `;
@@ -2532,7 +2996,9 @@ function renderSaModalActions(r) {
             ${optionsHtml}
           </select>
         </label>
+        ${callBtnModal}
         ${b("Create Case (Mulai)", "bl", `executeCreateCaseFromModal('${r.id}')`)}
+        ${b("Pindah ke WIP", "wip", `setWIP('${r.id}');closeSaDetailModal(false)`)}
         ${b("Batal", "sec", `setStatus('${r.id}','Batal');closeSaDetailModal(false)`)}
       </div>
     `;
@@ -2540,19 +3006,64 @@ function renderSaModalActions(r) {
 
   if (r.status === "Dikerjakan" || r.status === "Create SCL") {
     return `
+      ${callBtnModal}
       ${b("Invoice (Selesai)", "ok", `setStatus('${r.id}','Selesai');closeSaDetailModal(false)`)}
+      ${b("Pindah ke WIP", "wip", `setWIP('${r.id}');closeSaDetailModal(false)`)}
       ${b("Pindah ke FBB", "warn", `setFBB('${r.id}');closeSaDetailModal(false)`)}
+    `;
+  }
+
+  if (r.status === "WIP") {
+    const curSiteUpper = (r.site || activeSite || "").toUpperCase();
+    const curToday = today();
+    const wipStallList = getStallList(curToday, r.site || activeSite);
+    const activeUnits = recs.filter(x =>
+      x.id !== r.id &&
+      (x.site || "").toUpperCase() === curSiteUpper &&
+      x.tanggal === curToday &&
+      (x.status === "Dikerjakan" || x.status === "Create SCL")
+    );
+    const busyStalls = {};
+    activeUnits.forEach(x => { if (x.stall) busyStalls[x.stall] = x; });
+    const availableStalls = wipStallList.filter(s => !busyStalls[s]);
+    const allBusy = availableStalls.length === 0;
+    let defaultStall = (!busyStalls[r.stall] && wipStallList.includes(r.stall)) ? r.stall : (availableStalls[0] || "");
+    const optionsHtml = wipStallList.map(s => {
+      const busy = busyStalls[s];
+      if (busy) return `<option value="${s}" disabled style="color:#999">${s} (Penuh - ${busy.no_antrian})</option>`;
+      return `<option value="${s}" ${s === defaultStall ? "selected" : ""}>${s} (Tersedia)</option>`;
+    }).join("");
+
+    return `
+      <div style="width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:12.5px">
+          Pilih Stall:
+          <select id="modalStallSel" ${allBusy ? "disabled" : ""} style="width:auto;margin:0;padding:5px 8px;font-weight:700;border-radius:4px">
+            ${allBusy ? '<option value="" disabled selected>Semua Stall Penuh</option>' : optionsHtml}
+          </select>
+        </label>
+        ${callBtnModal}
+        ${allBusy
+          ? b("🔧 Kerjakan", "ok", `showAlert('Semua stall saat ini sedang penuh. Selesaikan atau pindahkan unit lain terlebih dahulu.', 'Semua Stall Penuh', '🚫')`, true)
+          : b("🔧 Kerjakan", "ok", `executeKerjakanFromWIP('${r.id}')`)
+        }
+        ${b("Pindah ke FBB", "warn", `setFBB('${r.id}');closeSaDetailModal(false)`)}
+        ${b("Invoice (Selesai)", "bl", `setStatus('${r.id}','Selesai');closeSaDetailModal(false)`)}
+        ${b("Batal", "sec", `setStatus('${r.id}','Batal');closeSaDetailModal(false)`)}
+      </div>
     `;
   }
 
   if (r.status === "FBB") {
     return `
+      ${callBtnModal}
       ${b("Invoice (Diambil)", "ok", `executeInvoiceFromFBB('${r.id}');closeSaDetailModal(false)`)}
       ${b("Batal FBB (Ke Stall)", "sec", `revertFBBToStall('${r.id}');closeSaDetailModal(false)`)}
     `;
   }
 
   return `
+    ${callBtnModal}
     <span class="note" style="margin-right:auto">Status: <b>${statusLabel(r.status)}</b> (Tidak ada aksi lanjutan)</span>
   `;
 }
@@ -2574,6 +3085,52 @@ function executeCreateCase(id) {
     return showAlert("Pilih stall yang tersedia terlebih dahulu.", "Pilih Stall", "⚠️");
   }
   setStatus(id, "Dikerjakan", sVal);
+}
+
+function setWIP(id) {
+  const r = recs.find(x => x.id === id);
+  if (!r) return;
+  setStatus(id, "WIP");
+  showAlert(
+    `Unit antrian ${r.no_antrian} (${r.nama} - ${r.plat}) telah dipindahkan ke "Daftar WIP".\n\nStall telah kosong. Anda dapat melanjutkan pengerjaan kapan saja melalui tab WIP dengan mengklik tombol "Kerjakan".`,
+    "Masuk Daftar WIP",
+    "🛠️"
+  );
+}
+
+function kerjakanFromWIP(id) {
+  const r = recs.find(x => x.id === id);
+  if (!r) return;
+  const curToday = today();
+  const stallList = getStallList(curToday, r.site || activeSite);
+  const activeUnits = recs.filter(x =>
+    x.id !== id &&
+    (x.site || "").toUpperCase() === (r.site || activeSite || "").toUpperCase() &&
+    x.tanggal === curToday &&
+    (x.status === "Dikerjakan" || x.status === "Create SCL")
+  );
+  const busyStalls = new Set(activeUnits.map(u => u.stall).filter(Boolean));
+  const targetStall = (!busyStalls.has(r.stall) && stallList.includes(r.stall))
+    ? r.stall
+    : stallList.find(s => !busyStalls.has(s));
+
+  if (!targetStall) {
+    return showAlert("Tidak dapat mengerjakan unit WIP ini karena semua stall saat ini sedang penuh!", "Stall Penuh", "🚫");
+  }
+  setStatus(id, "Dikerjakan", targetStall);
+  showToast(`🔧 ${r.no_antrian} dikerjakan di ${targetStall} & tampil di Live Monitoring!`, 2000);
+}
+
+function executeKerjakanFromWIP(id) {
+  const sel = $("#modalStallSel");
+  const sVal = sel ? sel.value : "";
+  if (!sVal) {
+    return showAlert("Pilih stall yang tersedia terlebih dahulu.", "Pilih Stall", "⚠️");
+  }
+  const r = recs.find(x => x.id === id);
+  closeSaDetailModal(false);
+  setStatus(id, "Dikerjakan", sVal);
+  if (r) showToast(`🔧 ${r.no_antrian} dikerjakan di ${sVal} & tampil di Live Monitoring!`, 2000);
 }
 
 function setFBB(id) {
@@ -2626,9 +3183,13 @@ function vAdm() {
   const av = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
   // HANYA hitung durasi pengerjaan untuk antrian (Walk-in), yang booking tidak usah dihitung
   const antrianOnly = L.filter(r => r.sumber !== "Booking");
-  const tg = antrianOnly.filter(r => r.mulai).map(r => mins(r.checkin, r.mulai));
-  const sv_ = antrianOnly.filter(r => r.selesai).map(r => mins(r.mulai, r.selesai));
-  const tt = antrianOnly.filter(r => r.selesai).map(r => mins(r.checkin, r.selesai));
+  // Rumus Audit Waktu Layanan:
+  // Tunggu = mulai − dibuat
+  const tg = antrianOnly.filter(r => r.mulai && (r.dibuat || r.checkin)).map(r => mins(r.dibuat || r.checkin, r.mulai));
+  // Proses (SCL) = selesai − mulai
+  const sv_ = antrianOnly.filter(r => r.selesai && r.mulai).map(r => mins(r.mulai, r.selesai));
+  // Total = selesai − dibuat
+  const tt = antrianOnly.filter(r => r.selesai && (r.dibuat || r.checkin)).map(r => mins(r.dibuat || r.checkin, r.selesai));
   const c = s => L.filter(r => r.status === s).length;
   const days = [...Array(14)].map((_, i) => {
     const d = new Date(); d.setDate(d.getDate() + i);
@@ -2664,12 +3225,12 @@ function vAdm() {
           <th>No</th>
           <th>Konsumen</th>
           <th style="white-space:nowrap">Jam Booking / Masuk</th>
-          <th>Ambil Antrian</th>
-          <th>Create Case</th>
-          <th>Invoice</th>
-          <th>Tunggu</th>
-          <th>Create SCL</th>
-          <th>Total</th>
+          <th>Waktu Dibuat</th>
+          <th>Mulai (Create SCL)</th>
+          <th>Selesai (Invoice)</th>
+          <th>Tunggu (Mulai - Dibuat)</th>
+          <th>Proses (Selesai - Mulai)</th>
+          <th>Total (Selesai - Dibuat)</th>
           <th>Status</th>
         </tr>
         ${L.map(r => {
@@ -2685,10 +3246,10 @@ function vAdm() {
               <br><span class="note">${esc(r.plat)}</span>
             </td>
             <td style="white-space:nowrap">${jamDisplay}</td>
-            <td>${hm(r.checkin)}</td><td>${hm(r.mulai)}</td><td>${hm(r.selesai)}</td>
-            <td>${r.sumber === "Booking" || r.status === "Batal" ? '<span class="note" style="color:#888">- (Booking)</span>' : lv(r.checkin, r.mulai)}</td>
-            <td>${r.sumber === "Booking" ? '<span class="note" style="color:#888">- (Booking)</span>' : lv(r.mulai, r.selesai)}</td>
-            <td>${r.sumber === "Booking" || r.status === "Batal" ? '<span class="note" style="color:#888">- (Booking)</span>' : lv(r.checkin, r.selesai)}</td>
+            <td>${hm(r.dibuat || r.checkin)}</td><td>${hm(r.mulai)}</td><td>${hm(r.selesai)}</td>
+            <td>${r.sumber === "Booking" || r.status === "Batal" ? '<span class="note" style="color:#888">- (Booking)</span>' : lv(r.dibuat || r.checkin, r.mulai)}</td>
+            <td>${r.sumber === "Booking" || r.status === "Batal" ? '<span class="note" style="color:#888">- (Booking)</span>' : (!r.mulai ? '<span class="note" style="color:#888">-</span>' : lv(r.mulai, r.selesai))}</td>
+            <td>${r.sumber === "Booking" || r.status === "Batal" ? '<span class="note" style="color:#888">- (Booking)</span>' : (!r.mulai ? '<span class="note" style="color:#888">-</span>' : lv(r.dibuat || r.checkin, r.selesai))}</td>
             <td><span class="tag ${statusClass(r.status)}">${statusLabel(r.status)}</span></td>
           </tr>
           `;
@@ -2958,6 +3519,7 @@ function tick() {
 }
 
 // Inisialisasi awal
+updateAudioBtnUI();
 updateSiteBadges();
 render();
 pull();
